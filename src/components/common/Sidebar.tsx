@@ -151,10 +151,11 @@ const Sidebar = ({ isOpenSideBar, setIsOpenSideBar }: Props) => {
               type="button"
               onClick={toggleSidebar}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5
+              className={`group flex w-full items-center rounded-xl px-3 py-2.5
                 border border-white/[0.08] bg-white/[0.04] text-slate-400
                 transition-colors duration-200
-                hover:border-emerald-400/30 hover:bg-emerald-400/10 hover:text-emerald-300"
+                hover:border-emerald-400/30 hover:bg-emerald-400/10 hover:text-emerald-300
+                ${collapsed ? 'justify-center gap-0' : 'gap-3'}`}
             >
               {/* Arrow xoay 180° — dùng inline style để dùng cùng EASE */}
               <span

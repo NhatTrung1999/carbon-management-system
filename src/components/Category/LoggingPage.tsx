@@ -10,7 +10,7 @@ import { useInfiniteList } from '../../hooks/useInfiniteList';
 import type { TableHeaderProps } from '../../types/table';
 import type { DateFactoryFilter } from '../../types/query';
 import type { PagedList } from '../../features/helpers';
-import { DEFAULT_FACTORY, FACTORIES } from '../../utils/constants';
+import { DEFAULT_FACTORY, FACTORIES, FILTER_GRID } from '../../utils/constants';
 import { downloadBlob } from '../../utils/download';
 import { todayLocal } from '../../utils/formatDate';
 import { Toast } from '../../utils/Toast';
@@ -91,7 +91,7 @@ const LoggingPage = <T extends object>({
     <div className="flex min-h-full min-w-0 flex-col xl:h-full xl:min-h-0">
       <div className="shrink-0 min-w-0 overflow-x-auto">
         <form className="mb-4 sm:mb-5 space-y-4" onSubmit={formik.handleSubmit}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          <div className={FILTER_GRID}>
             <div>
               <Input
                 label={t('main.date_from')}
@@ -112,7 +112,7 @@ const LoggingPage = <T extends object>({
                 onChange={formik.handleChange}
               />
             </div>
-            <div className="sm:col-span-2 lg:col-span-1">
+            <div>
               <Select
                 label={t('main.factory')}
                 name="factory"

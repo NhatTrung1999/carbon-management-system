@@ -17,6 +17,7 @@ import type { SortState } from '../../../types/table';
 import { downloadBlob } from '../../../utils/download';
 import { Toast } from '../../../utils/Toast';
 import i18n from '../../../i18n';
+import { FILTER_GRID } from '../../../utils/constants';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -137,7 +138,7 @@ const Search = ({
     <>
       <form className="flex flex-col gap-4" onSubmit={formik.handleSubmit}>
         {/* Filter grid */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className={FILTER_GRID}>
           <Input
             label={t('main.date_from')}
             type="date"
@@ -196,18 +197,18 @@ const Search = ({
 
         {/* Actions */}
         <div className="flex flex-wrap gap-2">
-          <Button label={t('main.search')} type="submit" variant="primary" />
+          <Button label={t('main.search')} type="submit" variant="search" />
           <Button
             label={t('main.export_excel_file')}
             type="button"
-            variant="primary"
+            variant="excel"
             imgSrc={ExcelIcon}
             onClick={handleExport}
           />
           <Button
             label={t('main.import_excel_file')}
             type="button"
-            variant="primary"
+            variant="excel"
             imgSrc={ExcelIcon}
             onClick={() => setIsOpen(true)}
           />

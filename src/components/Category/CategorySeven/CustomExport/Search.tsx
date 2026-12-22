@@ -11,7 +11,7 @@ import {
 import { generateFileExcel } from '../../../../features/fileSlice';
 import Input from '../../../common/Input';
 import Select from '../../../common/Select';
-import { FACTORIES } from '../../../../utils/constants';
+import { FACTORIES, FILTER_GRID } from '../../../../utils/constants';
 import Button from '../../../common/Button';
 import { toastStatus } from '../../../../utils/toastResult';
 
@@ -88,7 +88,7 @@ const Search = ({
 
   return (
     <form className="mb-4 sm:mb-5 space-y-4" onSubmit={formik.handleSubmit}>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <div className={FILTER_GRID}>
         <div>
           <Input
             label={t('main.date_from')}
@@ -109,7 +109,7 @@ const Search = ({
             onChange={formik.handleChange}
           />
         </div>
-        <div className="sm:col-span-2 lg:col-span-1">
+        <div>
           <Select
             label={t('main.factory')}
             name="factory"

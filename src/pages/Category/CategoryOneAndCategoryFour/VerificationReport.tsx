@@ -8,7 +8,11 @@ import {
   HEADER_LOGGING_CMS as LOGGING_HEADERS,
   type ILoggingCMSData,
 } from '../../../types/loggingcms';
-import { DEFAULT_FACTORY, FACTORIES } from '../../../utils/constants';
+import {
+  DEFAULT_FACTORY,
+  FACTORIES,
+  FILTER_GRID,
+} from '../../../utils/constants';
 import { todayLocal } from '../../../utils/formatDate';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -376,7 +380,7 @@ const VerificationReport = () => {
 
         <div className="p-4 sm:p-5">
           {/* Date + filter inputs */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-7">
+          <div className={FILTER_GRID}>
             <Input
               label={t('cat1andcat4.preview_date_from')}
               type="date"
@@ -430,7 +434,7 @@ const VerificationReport = () => {
               <Button
                 label={loading ? t('common.loading') : t('common.compare_data')}
                 type="button"
-                variant="primary"
+                variant="search"
                 onClick={handleCompare}
                 disabled={loading}
                 className="w-full"

@@ -18,7 +18,7 @@ import {
 } from '../../../features/logcatSlice';
 import cmsApi from '../../../api/cms';
 import { Toast } from '../../../utils/Toast';
-import { FACTORIES } from '../../../utils/constants';
+import { FACTORIES, FILTER_GRID } from '../../../utils/constants';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { toastStatus, logResultToastOptions } from '../../../utils/toastResult';
@@ -204,7 +204,7 @@ const Search = ({
 
   return (
     <form className="mb-4 sm:mb-5 space-y-4" onSubmit={formik.handleSubmit}>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className={FILTER_GRID}>
         <div>
           <Input
             label={t('main.date_from')}

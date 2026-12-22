@@ -1,6 +1,7 @@
 import { useFormik } from 'formik';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
+import { FILTER_GRID_TEXT } from '../../../utils/constants';
 import { useTranslation } from 'react-i18next';
 
 export type UserFilter = { userid: string; name: string };
@@ -20,7 +21,7 @@ const Search = ({ onSearch }: Props) => {
 
   return (
     <form className="space-y-4" onSubmit={formik.handleSubmit}>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+      <div className={FILTER_GRID_TEXT}>
         <div>
           <Input
             label={t('usermmt.userid')}
@@ -48,17 +49,13 @@ const Search = ({ onSearch }: Props) => {
         </div>
       </div>
 
-      <div className="lg:hidden">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
         <Button
           label={t('main.search')}
           type="submit"
           variant="search"
-          className="w-full"
+          className="w-full sm:w-auto"
         />
-      </div>
-
-      <div className="hidden lg:block">
-        <Button label={t('main.search')} type="submit" variant="search" />
       </div>
     </form>
   );

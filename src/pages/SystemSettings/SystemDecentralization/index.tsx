@@ -153,9 +153,9 @@ const SystemDecentralization = () => {
 
       <div
         className="relative grid min-w-0 gap-4 overflow-hidden glass-panel p-4
-        lg:grid-cols-[360px_minmax(0,1fr)] xl:min-h-0 xl:flex-1"
+        xl:grid-cols-[340px_minmax(0,1fr)] xl:min-h-0 xl:flex-1"
       >
-        <div className="flex min-h-[360px] min-w-0 flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.03]">
+        <div className="flex min-h-[360px] max-h-[420px] min-w-0 flex-col overflow-hidden rounded-xl xl:max-h-none border border-white/[0.08] bg-white/[0.03]">
           <div className="shrink-0 border-b border-white/[0.08] p-4">
             <Input
               label={t('system_decentral.user')}
@@ -228,7 +228,7 @@ const SystemDecentralization = () => {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex shrink-0 flex-wrap gap-2">
               <Button
                 label={t('common.select_all')}
                 type="button"
@@ -285,7 +285,7 @@ const SystemDecentralization = () => {
                         </span>
                       </button>
 
-                      <div className="grid grid-cols-1 gap-2 p-3 md:grid-cols-2 xl:grid-cols-3">
+                      <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2 2xl:grid-cols-3">
                         {group.sidebarItem.map((item) => (
                           <label
                             key={item.path}

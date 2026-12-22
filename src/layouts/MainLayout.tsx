@@ -6,7 +6,8 @@ import backgroundDashboard from '../assets/images/background-dashboard.webp';
 
 const MainLayout = () => {
   const [isOpenSideBar, setIsOpenSideBar] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth < 768,
+    // Collapsed by default below xl (1280px) so the 300px sidebar does not squeeze the page.
+    () => typeof window !== 'undefined' && window.innerWidth < 1280,
   );
 
   return (

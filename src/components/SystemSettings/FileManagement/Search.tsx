@@ -1,6 +1,7 @@
 import { useFormik } from 'formik';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
+import { FILTER_GRID_TEXT } from '../../../utils/constants';
 import { useTranslation } from 'react-i18next';
 
 export type FileFilter = { module: string; file_name: string };
@@ -21,7 +22,7 @@ const Search = ({ onSearch }: Props) => {
   return (
     <form className="mb-4 sm:mb-5 space-y-4" onSubmit={formik.handleSubmit}>
       {/* Search Inputs Section */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+      <div className={FILTER_GRID_TEXT}>
         <div>
           <Input
             label={t('filemmt.module')}

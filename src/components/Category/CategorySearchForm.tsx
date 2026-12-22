@@ -5,7 +5,7 @@ import Input from '../common/Input';
 import Select from '../common/Select';
 import ExcelIcon from '../../assets/images/excel-icon.png';
 import SendIcon from '../../assets/images/send-to-CMS.png';
-import { FACTORIES } from '../../utils/constants';
+import { FACTORIES, FILTER_GRID } from '../../utils/constants';
 
 type SelectOption = { name: string; value: string };
 
@@ -61,14 +61,11 @@ const CategorySearchForm = ({
   const { t } = useTranslation();
 
   const hasDockey = Boolean(dockeyOptions?.length);
-  const gridCols = hasDockey ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
 
   return (
     <form className="mb-4 sm:mb-5 space-y-4" onSubmit={onSubmit}>
       {/* ── Filters ── */}
-      <div
-        className={`grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 ${gridCols}`}
-      >
+      <div className={FILTER_GRID}>
         <div>
           <Input
             label={t('main.date_from')}
@@ -89,7 +86,7 @@ const CategorySearchForm = ({
             onChange={handleChange}
           />
         </div>
-        <div className={hasDockey ? 'sm:col-span-2 lg:col-span-1' : ''}>
+        <div>
           <Select
             label={t('main.factory')}
             name="factory"
@@ -102,7 +99,7 @@ const CategorySearchForm = ({
           />
         </div>
         {hasDockey && (
-          <div className="sm:col-span-2 lg:col-span-1">
+          <div>
             <Select
               label="Dockey"
               name="dockey"
@@ -114,7 +111,7 @@ const CategorySearchForm = ({
           </div>
         )}
         {isOpenRY && (
-          <div className="sm:col-span-2 lg:col-span-1">
+          <div>
             <Select
               label="RY"
               name="ry"
