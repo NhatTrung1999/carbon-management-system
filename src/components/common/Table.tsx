@@ -33,6 +33,10 @@ export type TableProps<T> = {
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
+/** Cell size in the new design ("lake" in index.css). */
+const LAKE_CELL =
+  'lake:h-11 lake:px-[15px] lake:py-0 lake:first:pl-[23px] lake:2xl:px-[21px] lake:2xl:first:pl-[23px]';
+
 export const Td = ({
   children,
   className,
@@ -41,7 +45,7 @@ export const Td = ({
   className?: string;
 }) => (
   <td
-    className={`whitespace-nowrap px-4 py-3 text-xs sm:text-sm text-white/90 ${className ?? ''}`}
+    className={`whitespace-nowrap px-4 py-3 text-xs sm:text-sm text-white/90 ${LAKE_CELL} lake:text-sm lake:font-medium lake:text-white/94 ${className ?? ''}`}
   >
     {children ?? '—'}
   </td>
@@ -50,7 +54,7 @@ export const Td = ({
 const SkeletonRow = ({ cols, delay = 0 }: { cols: number; delay?: number }) => (
   <tr className="border-b border-white/[0.05]">
     {Array.from({ length: cols }).map((_, i) => (
-      <td key={i} className="px-4 py-3">
+      <td key={i} className={`px-4 py-3 ${LAKE_CELL}`}>
         <div
           className="h-3.5 animate-pulse rounded-md bg-white/[0.06]"
           style={{
@@ -79,19 +83,25 @@ const SortIcon = ({
   const isDesc =
     activeSort.sortField === item.state && activeSort.sortOrder === 'desc';
 
+  // New design: with a mouse, the arrows of the other columns show up on hover.
+  const idle =
+    isAsc || isDesc
+      ? ''
+      : 'lake:transition-opacity lake:pointer-fine:opacity-0 lake:pointer-fine:group-hover/th:opacity-100';
+
   return (
-    <div className="ml-1.5 flex flex-col gap-px">
+    <div className={`ml-1.5 flex flex-col gap-px ${idle}`}>
       <TiArrowSortedUp
         size={14}
         onClick={() => onSort(item.state, 'asc')}
         className={`cursor-pointer transition-colors duration-150
-          ${isAsc ? 'text-emerald-300' : 'text-white/25 hover:text-white/60'}`}
+          ${isAsc ? 'text-emerald-300' : 'text-white/25 hover:text-white/60 lake:not-hover:text-white/42'}`}
       />
       <TiArrowSortedDown
         size={14}
         onClick={() => onSort(item.state, 'desc')}
         className={`cursor-pointer transition-colors duration-150
-          ${isDesc ? 'text-emerald-300' : 'text-white/25 hover:text-white/60'}`}
+          ${isDesc ? 'text-emerald-300' : 'text-white/25 hover:text-white/60 lake:not-hover:text-white/42'}`}
       />
     </div>
   );
@@ -99,8 +109,9 @@ const SortIcon = ({
 
 // ─── Shared TH style ─────────────────────────────────────────────────────────
 
-const TH =
-  'whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-[0.10em] text-white/90 align-middle';
+const TH = `group/th whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-[0.10em] text-white/90 align-middle
+  ${LAKE_CELL} lake:text-[13px] lake:normal-case lake:tracking-normal lake:text-white/82
+  lake:shadow-[inset_0_1px_rgba(255,255,255,0.08),inset_0_-1px_rgba(255,255,255,0.08)]`;
 
 // ─── Filter Dropdown ──────────────────────────────────────────────────────────
 
@@ -420,6 +431,7 @@ const Table = <T,>({
         border border-white/[0.08] bg-white/[0.03]
         backdrop-blur-sm transition-all duration-300
         scrollbar-thin-emerald
+        lake:max-h-[460px] lake:bg-transparent lake:backdrop-blur-none lake:menu:max-h-none
         ${className ?? ''}`}
     >
       {loading && data.length === 0 && (
@@ -523,13 +535,15 @@ const Table = <T,>({
             <tr>
               <th
                 colSpan={header.length}
-                className="h-px p-0 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+                className="h-px p-0 bg-gradient-to-r from-transparent via-white/10 to-transparent lake:bg-none"
               />
             </tr>
-            <tr className={hCls}>
+            <tr className={`${hCls} lake:bg-[#123f39] lake:backdrop-blur-none`}>
               {header.map((item, i) => (
                 <th key={i} className={TH}>
-                  <div className="flex items-center gap-1">
+                  <div
+                    className={`flex items-center gap-1 ${item.align === 'right' ? 'flex-row-reverse' : ''}`}
+                  >
                     {t(item.name)}
                     {renderHeaderExtra?.(item)}
                     <FilterIcon
@@ -561,8 +575,8 @@ const Table = <T,>({
             <tr
               key={i}
               onClick={onRowClick ? () => onRowClick(item, i) : undefined}
-              className={`border-b border-white/[0.05] transition-colors duration-150
-                ${rowClassName?.(item, i) ?? 'hover:bg-white/[0.04]'}`}
+              className={`border-b border-white/[0.05] transition-colors duration-150 lake:border-white/7
+                ${rowClassName?.(item, i) ?? 'hover:bg-white/[0.04] lake:hover:bg-emerald-300/8'}`}
             >
               {renderRow(item, i)}
             </tr>
@@ -581,13 +595,14 @@ const Table = <T,>({
           {!loading && filteredData.length === 0 && (
             <tr>
               <td colSpan={colCount} className="px-6 py-14 text-center">
-                <div className="flex flex-col items-center gap-3">
+                {/* New design: stays in the middle of the visible part of a wide table. */}
+                <div className="flex flex-col items-center gap-3 lake:sticky lake:left-1/2 lake:w-fit lake:-translate-x-1/2">
                   <img
                     src={NoData}
                     alt=""
                     className="h-20 w-20 object-contain opacity-40 sm:h-24 sm:w-24"
                   />
-                  <p className="text-sm font-medium text-white/30">
+                  <p className="text-sm font-medium text-white/30 lake:text-white/62">
                     {noDataText ?? t('common.no_data')}
                   </p>
                 </div>

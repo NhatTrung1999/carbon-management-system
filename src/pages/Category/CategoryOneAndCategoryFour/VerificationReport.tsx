@@ -131,9 +131,10 @@ const VerificationTable = ({
 }) => {
   const { t } = useTranslation();
   return (
+    // Fills the rest of the page; in low windows it keeps its height and the page scrolls.
     <div
-      className="relative flex min-w-0 flex-col overflow-hidden xl:min-h-0 xl:flex-1 rounded-2xl border border-white/[0.10]
-    bg-white/[0.04] backdrop-blur-sm"
+      className="relative flex min-h-[460px] min-w-0 flex-[1_1_0px] flex-col overflow-hidden rounded-2xl border border-white/[0.10]
+    bg-white/[0.04] backdrop-blur-sm menu:min-h-[360px]"
     >
       {/* Top shimmer */}
       <div
@@ -144,31 +145,30 @@ const VerificationTable = ({
       {/* Panel header */}
       <div className="shrink-0 border-b border-white/[0.07] px-4 py-3 sm:px-5 sm:py-4">
         <h3 className="text-sm font-semibold text-white">{title}</h3>
-        <p className="mt-0.5 text-xs text-white/40">{description}</p>
+        <p className="mt-0.5 text-xs text-white/62">{description}</p>
       </div>
 
       {/* Scrollable table */}
       <div
         ref={tableRef}
         onScroll={onScroll}
-        className="min-h-[320px] xl:min-h-0 xl:flex-1 overflow-auto
-        scrollbar-thin-emerald"
+        className="min-h-0 flex-1 overflow-auto scrollbar-thin-emerald"
       >
         <table className="w-max min-w-full text-left">
           {/* Header */}
           <thead className="sticky top-0 z-10">
-            <tr className="bg-[#0d1f1b]/90 backdrop-blur-md">
+            <tr className="bg-[#123f39]">
               <th
-                className="whitespace-nowrap px-4 py-3 text-xs font-semibold
-              uppercase tracking-[0.10em] text-white/50"
+                className="whitespace-nowrap px-4 py-3 text-[13px] font-semibold
+              text-white/82"
               >
                 {t('common.status')}
               </th>
               {COMPARISON_COLUMNS.map((col) => (
                 <th
                   key={col.key}
-                  className="whitespace-nowrap px-4 py-3 text-xs font-semibold
-                  uppercase tracking-[0.10em] text-white/50"
+                  className="whitespace-nowrap px-4 py-3 text-[13px] font-semibold
+                  text-white/82"
                 >
                   {col.label}
                 </th>
@@ -188,7 +188,7 @@ const VerificationTable = ({
                     <tr
                       key={`${row.DocKey ?? 'row'}-${row.DocNo ?? 'doc'}-${i}`}
                       className="border-b border-white/[0.05] align-top text-sm
-                      transition-colors duration-150 hover:bg-white/[0.03]"
+                      transition-colors duration-150 hover:bg-emerald-300/8"
                     >
                       <td className="whitespace-nowrap px-4 py-3">
                         {badge && (
@@ -203,7 +203,7 @@ const VerificationTable = ({
                       {COMPARISON_COLUMNS.map((col) => (
                         <td
                           key={`${row.DocKey ?? 'r'}-${col.key}-${i}`}
-                          className="whitespace-nowrap px-4 py-3 text-xs text-white/70"
+                          className="whitespace-nowrap px-4 py-3 font-medium text-white/94"
                         >
                           {getDisplayValue(
                             (row as Record<string, unknown>)[col.key],
@@ -219,7 +219,7 @@ const VerificationTable = ({
               <tr>
                 <td
                   colSpan={COMPARISON_COLUMNS.length + 1}
-                  className="px-4 py-12 text-center text-sm text-white/30"
+                  className="px-4 py-12 text-center text-sm text-white/62"
                 >
                   {emptyText}
                 </td>
@@ -247,7 +247,7 @@ const SummaryCard = ({
     className="rounded-xl border border-white/[0.08] bg-white/[0.05] px-3 py-2.5
     backdrop-blur-sm"
   >
-    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/40">
+    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/62">
       {label}
     </p>
     <p className={`mt-1 text-xl font-bold ${valueClass ?? 'text-white'}`}>
@@ -365,7 +365,7 @@ const VerificationReport = () => {
   const activeConfig = displayedCat === 'CAT1' ? CAT_CONFIG[0] : CAT_CONFIG[1];
 
   return (
-    <div className="flex min-h-full min-w-0 flex-col xl:h-full xl:min-h-0 gap-4">
+    <div className="flex min-h-full min-w-0 shrink-0 flex-col gap-4">
       {/* ── Filter panel ── */}
       <div
         className="relative shrink-0 overflow-hidden rounded-2xl border border-white/[0.10]
@@ -461,7 +461,7 @@ const VerificationReport = () => {
                       ${
                         isActive
                           ? 'border-emerald-400/40 bg-emerald-400/15 text-emerald-300'
-                          : 'border-white/[0.10] bg-white/[0.05] text-white/50 hover:border-white/20 hover:text-white/80'
+                          : 'border-white/[0.10] bg-white/[0.05] text-white/72 hover:border-white/20 hover:text-white'
                       }`}
                   >
                     {cat.title}
@@ -535,7 +535,7 @@ const VerificationReport = () => {
           {/* Row count footer */}
           <div
             className="flex shrink-0 items-center gap-2 rounded-xl border border-white/[0.08]
-            bg-white/[0.04] px-4 py-3 sm:px-5 text-xs text-white/40 backdrop-blur-sm"
+            bg-white/[0.04] px-4 py-3 sm:px-5 text-xs text-white/62 backdrop-blur-sm"
           >
             <svg
               viewBox="0 0 12 12"
@@ -550,7 +550,7 @@ const VerificationReport = () => {
               <path d="M6 5v4M6 3.5v.5" />
             </svg>
             Loaded{' '}
-            <span className="font-semibold text-white/70">{rows.length}</span>
+            <span className="font-semibold text-white">{rows.length}</span>
             &nbsp;/ {total} rows
             {hasMore ? ' · Scroll down to load more' : ' · All rows loaded'}
           </div>
@@ -575,7 +575,7 @@ const VerificationReport = () => {
             <path d="M6 14h28M14 6v8M26 6v8" />
             <path d="M13 22h6M13 28h14" />
           </svg>
-          <p className="text-sm text-white/30">
+          <p className="text-sm text-white/62">
             <Trans
               i18nKey="cat1andcat4.compare_hint"
               values={{ button: t('common.compare_data') }}

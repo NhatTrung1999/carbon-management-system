@@ -1,0 +1,95 @@
+{
+  "pkg": "carbon-management-ui",
+  "globalName": "CarbonManagement",
+  "shape": "package",
+  "buildCmd": "node .design-sync/lib/build.mjs",
+  "entry": ".design-sync/lib/dist/index.js",
+  "cssEntry": "dist/index.css",
+  "srcDir": "../../src/components/common",
+  "provider": {
+    "component": "MemoryRouter"
+  },
+  "componentSrcMap": {
+    "Button": "../../src/components/common/Button.tsx",
+    "Input": "../../src/components/common/Input.tsx",
+    "Select": "../../src/components/common/Select.tsx",
+    "Checkbox": "../../src/components/common/Checkbox.tsx",
+    "Breadcrumb": "../../src/components/common/Breadcrumb.tsx",
+    "Loading": "../../src/components/common/Loading.tsx",
+    "Table": "../../src/components/common/Table.tsx",
+    "DataTable": "../../src/components/common/DataTable.tsx",
+    "EditInput": "../../src/components/common/TableControls.tsx",
+    "EditSelect": "../../src/components/common/TableControls.tsx",
+    "ActionBtn": "../../src/components/common/TableControls.tsx",
+    "Spinner": "../../src/components/common/TableControls.tsx",
+    "Td": null,
+    "MemoryRouter": null,
+    "FaSave": null,
+    "FaTimes": null,
+    "FaSync": null,
+    "FaEdit": null,
+    "FaTrash": null
+  },
+  "docsMap": {
+    "Button": "../docs/group-Actions.md",
+    "ActionBtn": "../docs/group-Actions.md",
+    "Input": "../docs/group-Forms.md",
+    "Select": "../docs/group-Forms.md",
+    "Checkbox": "../docs/group-Forms.md",
+    "EditInput": "../docs/group-Forms.md",
+    "EditSelect": "../docs/group-Forms.md",
+    "Table": "../docs/group-Data.md",
+    "DataTable": "../docs/group-Data.md",
+    "Breadcrumb": "../docs/group-Navigation.md",
+    "ConfirmDialog": "../docs/group-Feedback.md",
+    "Loading": "../docs/group-Feedback.md",
+    "Spinner": "../docs/group-Feedback.md"
+  },
+  "overrides": {
+    "Table": {
+      "cardMode": "column",
+      "primaryStory": "SelectableRows"
+    },
+    "DataTable": {
+      "cardMode": "column",
+      "primaryStory": "SortedWithFilters"
+    },
+    "Input": {
+      "cardMode": "single",
+      "primaryStory": "SearchFields"
+    },
+    "Select": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "ConfirmDialog": {
+      "cardMode": "single",
+      "primaryStory": "Delete",
+      "viewport": "560x420"
+    },
+    "Loading": {
+      "cardMode": "single",
+      "primaryStory": "FullScreen",
+      "viewport": "640x400"
+    },
+    "EditSelect": {
+      "cardMode": "column"
+    },
+    "EditInput": {
+      "cardMode": "column"
+    },
+    "Breadcrumb": {
+      "cardMode": "column",
+      "primaryStory": "PageHeader"
+    }
+  },
+  "dtsPropsFor": {
+    "Table": "/** Columns, in order. `children` makes a two-row grouped header. */\n  header: { /** i18n key or literal text */ name: string; /** field of the row object; \"Action\" never sorts */ state: string; sort: boolean; /** adds a client-side value filter to the column header */ filterable?: boolean; /** right-aligns the column title; align the <Td> yourself */ align?: 'right'; children?: { name: string; state: string; sort: boolean; filterable?: boolean }[] }[];\n  /** Row objects of any shape; the same objects are passed to renderRow. */\n  data: any[];\n  /** With no data: a full skeleton. With data: skeleton rows appended below it. */\n  loading: boolean;\n  /** Returns the <Td> cells of one row, in header order (not the <tr>). */\n  renderRow: (item: any, index: number) => React.ReactNode;\n  /** Replaces the default row hover class. */\n  rowClassName?: (item: any, index: number) => string | undefined;\n  onRowClick?: (item: any, index: number) => void;\n  /** Extra content shown in a header cell, after the title. */\n  renderHeaderExtra?: (item: { name: string; state: string; sort: boolean }) => React.ReactNode;\n  /** Sort arrows appear only when activeSort and onSortChange are both given. sortOrder is \"asc\" or \"desc\". The table does not sort data itself. */\n  activeSort?: { sortField: string; sortOrder: string };\n  onSortChange?: (sort: { sortField: string; sortOrder: string }) => void;\n  tableRef?: React.RefObject<HTMLDivElement | null>;\n  onScroll?: React.UIEventHandler<HTMLDivElement>;\n  /** Height class(es), e.g. \"max-h-[320px]\". Default \"min-h-[320px] xl:min-h-0 xl:flex-1\". */\n  maxHeight?: string;\n  noDataText?: string;\n  className?: string;\n  /** Header background class(es). The app passes \"bg-[#636e61]/90 backdrop-blur-md\". */\n  headerClassName?: string;",
+    "DataTable": "/** Columns, in order. `children` makes a two-row grouped header. */\n  header: { /** i18n key or literal text */ name: string; /** field of the row object; \"Action\" never sorts */ state: string; sort: boolean; /** adds a client-side value filter to the column header */ filterable?: boolean; /** right-aligns a number column */ align?: 'right'; children?: { name: string; state: string; sort: boolean; filterable?: boolean }[] }[];\n  /** Row objects; each cell shows row[column.state]. */\n  data: Record<string, any>[];\n  /** With no data: a full skeleton. With data: skeleton rows appended below it. */\n  loading: boolean;\n  /** sortOrder is \"asc\" or \"desc\". The table does not sort data itself. */\n  activeSort: { sortField: string; sortOrder: string };\n  onSortChange: (sort: { sortField: string; sortOrder: string }) => void;\n  tableRef?: React.RefObject<HTMLDivElement | null>;\n  onScroll?: React.UIEventHandler<HTMLDivElement>;\n  /** Columns rendered through formatDate (YYYY-MM-DD). */\n  dateFields?: string[];\n  className?: string;",
+    "Breadcrumb": "items: { name?: string; /** true: a link to `route`; false: plain text. The last item is always plain text. */ status_route?: boolean; route?: string }[];",
+    "Select": "options: { /** shown text */ name: string; value: string | number }[];\n  name: string;\n  label?: string;\n  value?: string | number;\n  helperText?: string;\n  onChange?: (e: React.ChangeEvent<HTMLSelectElement>) => void;\n  classNameLabel?: string;\n  customClassNameSelect?: string;\n  showAllSelect?: boolean;\n  isShowAllSelect?: boolean;\n  readOnly?: boolean;",
+    "EditInput": "name: string;\n  value: string;\n  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;",
+    "EditSelect": "name: string;\n  value: string;\n  options: string[];\n  onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;"
+  },
+  "readmeHeader": ".design-sync/conventions.md"
+}

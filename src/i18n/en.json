@@ -1,9 +1,10 @@
 {
   "main": {
     "welcome_back": "Welcome Back",
-    "user_id": "UserId",
+    "user_id": "User ID",
     "password": "Password",
     "language": "Language",
+    "menu": "Menu",
     "login": "Login",
     "logout": "Logout",
     "go_to_dashboard": "Go to Dashboard (Scope 3)",
@@ -26,10 +27,17 @@
     "sign_in_to_continue": "Please sign in to continue",
     "enter_user_id": "Enter your user id",
     "enter_password": "Enter your password",
-    "app_description": "An internal, centralized platform that automatically aggregates emissions inventory data from LY App, BPM, WMS, and ERP — enabling seamless integration with our external Carbon Management System (CMS)."
+    "app_description": "An internal, centralized platform that automatically aggregates emissions inventory data from <hl>LY App</hl>, <hl>BPM</hl>, <hl>WMS</hl>, and <hl>ERP</hl> — enabling seamless integration with our external <cms>Carbon Management System (CMS)</cms>.",
+    "login_title_1": "Carbon",
+    "login_title_2": "Management",
+    "website": "Website",
+    "carbon_management": "Carbon Management",
+    "show_password": "Show password",
+    "hide_password": "Hide password"
   },
   "cat1andcat4": {
     "cat_1_4": "CAT 1 & 4",
+    "dockey": "Dockey",
     "purchase_and_upstream": "Purchased Goods and Services & Upstream Transportation and Distribution",
     "no": "No.",
     "date": "Date",
@@ -460,6 +468,7 @@
     "delete_prefix_confirm": "Do you want to delete prefix \"{{prefix}}\"?",
     "select_language": "Select system language",
     "collapse": "Collapse",
+    "expand": "Expand",
     "page_not_found": "Oops",
     "go_back": "Go back",
     "logging": "Logging",

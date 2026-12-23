@@ -67,41 +67,37 @@ const Cat1AndCat4 = () => {
   });
 
   return (
-    <div className="flex min-h-full min-w-0 flex-col xl:h-full xl:min-h-0">
-      <div className="shrink-0 min-w-0 overflow-x-auto">
-        <Search
-          activeSort={activeSort}
-          dateFrom={dateFrom}
-          setDateFrom={setDateFrom}
-          dateTo={dateTo}
-          setDateTo={setDateTo}
-          factory={factory}
-          setFactory={setFactory}
-          dockey={dockey}
-          setDockey={setDockey}
-          usage={usage}
-          setUsage={setUsage}
-          unitWeight={unitWeight}
-          setUnitWeight={setUnitWeight}
-          weight={weight}
-          setWeight={setWeight}
-          departure={departure}
-          setDeparture={setDeparture}
-          loadingFetch={loadingFetch}
-          setLoadingFetch={setLoadingFetch}
-        />
-      </div>
-      <div className="mt-4 flex min-h-[320px] min-w-0 flex-col overflow-hidden xl:min-h-0 xl:flex-1">
-        <Table
-          header={HEADER}
-          activeSort={activeSort}
-          setActiveSort={setActiveSort}
-          data={cat1andcat4}
-          tableRef={tableRef}
-          onScroll={onScroll}
-        />
-      </div>
-    </div>
+    <>
+      <Search
+        activeSort={activeSort}
+        dateFrom={dateFrom}
+        setDateFrom={setDateFrom}
+        dateTo={dateTo}
+        setDateTo={setDateTo}
+        factory={factory}
+        setFactory={setFactory}
+        dockey={dockey}
+        setDockey={setDockey}
+        usage={usage}
+        setUsage={setUsage}
+        unitWeight={unitWeight}
+        setUnitWeight={setUnitWeight}
+        weight={weight}
+        setWeight={setWeight}
+        departure={departure}
+        setDeparture={setDeparture}
+        loadingFetch={loadingFetch}
+        setLoadingFetch={setLoadingFetch}
+      />
+      <Table
+        header={HEADER}
+        activeSort={activeSort}
+        setActiveSort={setActiveSort}
+        data={cat1andcat4}
+        tableRef={tableRef}
+        onScroll={onScroll}
+      />
+    </>
   );
 };
 

@@ -4,7 +4,16 @@
 @theme {
   --color-primary: #76838f;
   --font-sans: 'Quicksand', ui-sans-serif, system-ui, sans-serif;
+  /* Tint of lists and menus that open on top of the page. */
+  --color-popup: rgb(13 48 45 / 0.88);
+  /* 901px: from here on the side menu stands beside the page. Below, the menu
+     button in the header opens it. */
+  --breakpoint-menu: 56.3125rem;
 }
+
+/* New look of page content. It applies inside an element with the class "lake"
+   (CAT 1 & 4 so far) and in the lists and calendars that page opens in <body>. */
+@custom-variant lake (&:where(.lake, .lake *, body:has(.lake) > :not(#root), body:has(.lake) > :not(#root) *));
 
 /* Thin emerald scrollbar used by tables and dropdowns. */
 @utility scrollbar-thin-emerald {
@@ -31,6 +40,19 @@
   background: rgb(255 255 255 / 0.05);
   box-shadow: 0 8px 40px rgb(0 0 0 / 0.3);
   backdrop-filter: blur(32px);
+}
+
+/* Thin light border painted by the element's own background, because CSS borders
+   cannot be both rounded and a gradient. */
+@utility light-rim {
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
 }
 
 @layer base {

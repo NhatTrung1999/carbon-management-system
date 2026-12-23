@@ -3,7 +3,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { type InputProps } from '../../types/input';
 import { useClickOutside } from '../../hooks/useClickOutside';
-import { EASE } from '../../utils/constants';
+import { EASE, LAKE_FIELD, LAKE_LABEL } from '../../utils/constants';
 
 // ─── Date picker helpers ──────────────────────────────────────────────────────
 
@@ -115,7 +115,7 @@ const CalendarSelect = ({ value, options, onChange }: CalendarSelectProps) => {
         }}
         className={`absolute left-0 top-[calc(100%+4px)] z-10
           max-h-[180px] min-w-full overflow-y-auto rounded-xl
-          border border-white/[0.12] bg-[#23301e]
+          border border-white/[0.12] bg-[#23301e] lake:bg-[#0f3a35]
           shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-[40px] py-1
           scrollbar-thin-emerald
           ${
@@ -301,10 +301,10 @@ const DateInput = (props: InputProps) => {
         ? 'border-red-400/40 focus:border-red-400/60 focus:ring-2 focus:ring-red-400/15'
         : open
           ? 'border-emerald-400/50 ring-2 ring-emerald-400/15'
-          : 'border-white/[0.10] hover:border-white/20'
+          : 'border-white/[0.10] hover:border-white/20 lake:border-white/16 lake:hover:border-white/30'
     }
     ${readonly || disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'}
-    ${customClassNameInput ?? ''}`;
+    ${LAKE_FIELD} ${customClassNameInput ?? ''}`;
 
   const calendar =
     pos &&
@@ -326,7 +326,7 @@ const DateInput = (props: InputProps) => {
             : `scaleY(0.94) translateY(${pos.openUp ? '4px' : '-4px'})`,
           pointerEvents: open ? 'auto' : 'none',
         }}
-        className="overflow-hidden rounded-2xl border border-white/[0.14] shadow-[0_24px_64px_rgba(0,0,0,0.6)] backdrop-blur-[48px]"
+        className="overflow-hidden rounded-2xl border border-white/[0.14] shadow-[0_24px_64px_rgba(0,0,0,0.6)] backdrop-blur-[48px] lake:bg-popup"
       >
         <div className="h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
         <div className="p-4">
@@ -455,7 +455,7 @@ const DateInput = (props: InputProps) => {
       {label && (
         <label
           className={`text-xs font-semibold uppercase tracking-[0.12em]
-          ${hasError ? 'text-red-400' : 'text-white'} ${classNameLabel ?? ''}`}
+          ${hasError ? 'text-red-400' : 'text-white'} ${classNameLabel ?? ''} ${LAKE_LABEL}`}
         >
           {label}
         </label>

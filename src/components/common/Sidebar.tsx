@@ -1,30 +1,28 @@
-import { Link, useLocation, useNavigate } from 'react-router';
-import { useMemo, useCallback } from 'react';
-import { IoIosArrowBack } from 'react-icons/io';
-import { IoLogOutOutline } from 'react-icons/io5';
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { Link, useLocation } from 'react-router';
+import { Fragment, useMemo } from 'react';
+import { ChevronLeft } from 'lucide-react';
+import { useAppSelector } from '../../app/hooks';
 import { useTranslation } from 'react-i18next';
-import { MENU_SIDEBAR, type MenuItem } from '../../utils/menu';
-import { logout } from '../../features/authSlice';
+import { MENU_SIDEBAR } from '../../utils/menu';
 import { canAccessPath } from '../../utils/permissions';
-import { EASE } from '../../utils/constants';
+import fern from '../../assets/images/fern.webp';
 
-// ─── Types ───────────────────────────────────────────────────────────────────
+// Shared by the links and the collapse button.
+const ROW =
+  'flex shrink-0 items-center gap-[13px] rounded-[14px] text-sm font-semibold transition-colors duration-180 hover:bg-white/7 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-300/70';
 
 type Props = {
-  isOpenSideBar: boolean;
-  setIsOpenSideBar: (value: boolean) => void;
+  /** Beside the page: icons only. */
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
+  /** Small screens: the menu is a panel below the header. */
+  isOpen: boolean;
+  onClose: () => void;
 };
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-// ─── Component ───────────────────────────────────────────────────────────────
-
-const Sidebar = ({ isOpenSideBar, setIsOpenSideBar }: Props) => {
-  const dispatch = useAppDispatch();
+const Sidebar = ({ isCollapsed, onToggleCollapse, isOpen, onClose }: Props) => {
   const { user } = useAppSelector((state) => state.auth);
   const location = useLocation();
-  const navigate = useNavigate();
   const { t } = useTranslation();
 
   const visibleMenu = useMemo(
@@ -38,227 +36,83 @@ const Sidebar = ({ isOpenSideBar, setIsOpenSideBar }: Props) => {
     [user],
   );
 
-  const toggleSidebar = useCallback(
-    () => setIsOpenSideBar(!isOpenSideBar),
-    [isOpenSideBar, setIsOpenSideBar],
-  );
-
-  const closeMobileSidebar = useCallback(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 768) {
-      setIsOpenSideBar(true);
-    }
-  }, [setIsOpenSideBar]);
-
-  const handleLogout = useCallback(() => {
-    dispatch(logout());
-    navigate('/login');
-    closeMobileSidebar();
-  }, [closeMobileSidebar, dispatch, navigate]);
-
-  const collapsed = isOpenSideBar;
+  const toggleText = t(isCollapsed ? 'common.expand' : 'common.collapse');
 
   return (
     <>
-      {/* Mobile overlay — fade, không unmount */}
-      <div
-        onClick={toggleSidebar}
-        className={`fixed inset-0 z-30 bg-black/20 backdrop-blur-sm md:hidden
-          transition-[opacity,visibility] duration-300
-          ${collapsed ? 'invisible opacity-0' : 'visible opacity-100'}`}
-      />
+      {/* Small screens: a tap outside closes the menu. */}
+      {isOpen && (
+        <div onClick={onClose} className="absolute inset-0 z-20 menu:hidden" />
+      )}
 
-      {/*
-        overflow-hidden bắt buộc để clip content trong lúc width đang transition.
-        Dùng inline style cho width vì cần custom cubic-bezier (Tailwind không hỗ trợ).
-      */}
-      <aside
-        style={{ transition: `width 320ms ${EASE}, transform 320ms ${EASE}` }}
-        className={`fixed bottom-0 left-0 z-40 overflow-hidden
-          border-r border-white/[0.12] bg-[#11211d]/70
-          backdrop-blur-[40px] shadow-[0_10px_50px_rgba(0,0,0,0.20)]
-          top-[78px]
-          ${
-            collapsed
-              ? '-translate-x-full w-[300px] md:translate-x-0 md:w-[78px]'
-              : 'translate-x-0 w-[300px]'
-          }`}
+      <nav
+        aria-label={t('main.menu')}
+        className={`absolute inset-x-3 top-2 z-20 max-h-[calc(100%-20px)] flex-col overflow-hidden rounded-[22px] bg-[#0c302c] text-white shadow-[0_24px_60px_rgba(2,13,10,0.34)] sm:inset-x-4 sm:top-1.5 menu:relative menu:inset-auto menu:mt-3.5 menu:mb-4 menu:ml-4 menu:flex menu:max-h-none menu:shrink-0 menu:bg-[linear-gradient(rgba(14,56,50,0.62),rgba(6,30,28,0.78))] menu:bg-transparent menu:backdrop-blur-[28px] menu:transition-[width] menu:duration-280 motion-reduce:transition-none ${isOpen ? 'flex' : 'hidden'} ${isCollapsed ? 'menu:w-[72px]' : 'menu:w-[260px]'}`}
       >
-        {/* Ambient gradient */}
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b
-          from-white/[0.06] via-emerald-400/[0.03] to-transparent"
+        <span className="light-rim bg-[linear-gradient(rgba(255,255,255,0.22),rgba(255,255,255,0.08))]" />
+
+        {/* Only where there is room below the links. */}
+        <img
+          src={fern}
+          alt=""
+          className={`pointer-events-none absolute bottom-0 left-0 hidden w-[260px] max-w-none transition-opacity duration-200 motion-reduce:transition-none menu:[@media(min-height:851px)]:block ${isCollapsed ? 'opacity-0' : 'opacity-62'}`}
         />
 
-        <div className="relative flex h-full flex-col">
-          {/* ── Scrollable nav ── */}
-          <nav
-            className="min-h-[320px] xl:min-h-0 xl:flex-1 overflow-y-auto px-3 py-4
-            scrollbar-thin-emerald
-            hover:[&::-webkit-scrollbar-thumb]:bg-emerald-400/40"
-          >
-            {visibleMenu.map((group, gi) => (
-              <div key={gi} className="mb-1 last:mb-0">
-                {/*
-                  Group label — max-height + opacity thay vì unmount.
-                  Tạo hiệu ứng slide-up khi collapse, slide-down khi expand.
-                */}
-                <div
-                  style={{
-                    transition: `max-height 280ms ${EASE}, opacity 220ms ${EASE}, margin 280ms ${EASE}`,
-                  }}
-                  className={`overflow-hidden px-3 text-[10px] font-bold
-                    uppercase tracking-[0.18em] text-emerald-200/50
-                    ${
-                      collapsed
-                        ? 'max-h-0 opacity-0 mb-0 mt-0'
-                        : 'max-h-6 opacity-100 mb-1 mt-4 first:mt-0'
-                    }`}
-                >
-                  {t(group.name)}
-                </div>
+        <div className="relative flex min-h-0 flex-col gap-0.5 overflow-x-hidden overflow-y-auto px-3 pt-2 pb-3.5 scrollbar-thin-emerald menu:flex-1 menu:pb-2">
+          {visibleMenu.map((group) => (
+            <Fragment key={group.name}>
+              {/* Collapsed: a thin line between the groups. */}
+              <p
+                className={`shrink-0 whitespace-nowrap px-3.5 pt-3 pb-2 text-xs font-semibold text-white/62 ${isCollapsed ? 'menu:mx-3.5 menu:my-[9px] menu:h-px menu:bg-white/16 menu:p-0 menu:text-[0px] menu:first:hidden' : ''}`}
+              >
+                {t(group.name)}
+              </p>
 
-                <div className="space-y-0.5">
-                  {group.sidebarItem.map((item, ii) => (
-                    <NavItem
-                      key={ii}
-                      item={item}
-                      isActive={item.path === location.pathname}
-                      isCollapsed={collapsed}
-                      label={t(item.text)}
-                      onNavigate={closeMobileSidebar}
+              {group.sidebarItem.map((item) => {
+                const isActive = item.path === location.pathname;
+                const label = t(item.text);
+
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={onClose}
+                    title={label}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`${ROW} min-h-11 py-[5px] pr-1.5 pl-3.5 leading-[1.25] ${isActive ? 'bg-emerald-300/16 font-bold text-white' : 'text-white/84'} ${isCollapsed ? 'menu:overflow-hidden menu:whitespace-nowrap' : ''}`}
+                  >
+                    <item.icon
+                      size={20}
+                      strokeWidth={1.7}
+                      className={`shrink-0 ${isActive ? 'text-emerald-200' : 'text-white/66'}`}
                     />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </nav>
-
-          {/* ── Toggle footer ── */}
-          <div className="shrink-0 border-t border-white/[0.08] px-3 py-3">
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="mb-3 flex w-full items-center gap-3 rounded-xl border border-red-400/20 bg-red-500/15 px-3 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-red-500/25 md:hidden"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-400/20">
-                <IoLogOutOutline size={20} />
-              </span>
-
-              <span className="min-w-0 truncate">{t('main.logout')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleSidebar}
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className={`group flex w-full items-center rounded-xl px-3 py-2.5
-                border border-white/[0.08] bg-white/[0.04] text-slate-400
-                transition-colors duration-200
-                hover:border-emerald-400/30 hover:bg-emerald-400/10 hover:text-emerald-300
-                ${collapsed ? 'justify-center gap-0' : 'gap-3'}`}
-            >
-              {/* Arrow xoay 180° — dùng inline style để dùng cùng EASE */}
-              <span
-                style={{ transition: `transform 320ms ${EASE}` }}
-                className={`flex h-5 w-5 shrink-0 items-center justify-center
-                  ${collapsed ? 'rotate-180' : 'rotate-0'}`}
-              >
-                <IoIosArrowBack size={15} />
-              </span>
-
-              {/* "Thu gọn" — max-width clip, không unmount */}
-              <span
-                style={{
-                  transition: `max-width 280ms ${EASE}, opacity 200ms ${EASE}`,
-                }}
-                className={`overflow-hidden whitespace-nowrap
-                  text-xs font-semibold tracking-wide
-                  ${collapsed ? 'max-w-0 opacity-0' : 'max-w-[160px] opacity-100'}`}
-              >
-                {t('common.collapse')}
-              </span>
-            </button>
-          </div>
+                    <span className={isCollapsed ? 'menu:opacity-0' : ''}>
+                      {label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </Fragment>
+          ))}
         </div>
-      </aside>
+
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          aria-expanded={!isCollapsed}
+          title={toggleText}
+          className={`${ROW} relative mx-3 mt-2 mb-3 hidden h-11 cursor-pointer bg-[#061e1c]/50 px-3.5 whitespace-nowrap text-white/84 menu:flex`}
+        >
+          <ChevronLeft
+            size={20}
+            strokeWidth={1.7}
+            className={`shrink-0 text-white/66 transition-transform duration-280 motion-reduce:transition-none ${isCollapsed ? 'rotate-180' : ''}`}
+          />
+          <span className={isCollapsed ? 'opacity-0' : ''}>{toggleText}</span>
+        </button>
+      </nav>
     </>
   );
 };
-
-// ─── NavItem ─────────────────────────────────────────────────────────────────
-
-type NavItemProps = {
-  item: MenuItem;
-  isActive: boolean;
-  isCollapsed: boolean;
-  label: string;
-  onNavigate: () => void;
-};
-
-const NavItem = ({
-  item,
-  isActive,
-  isCollapsed,
-  label,
-  onNavigate,
-}: NavItemProps) => (
-  <Link to={item.path} onClick={onNavigate}>
-    <div
-      className={`group relative flex items-center gap-3 overflow-hidden
-        rounded-xl px-3 py-2.5 transition-colors duration-200
-        ${
-          isActive
-            ? 'bg-emerald-400/20 text-white shadow-[0_4px_16px_rgba(16,185,129,0.10)]'
-            : 'text-slate-300 hover:bg-white/[0.07] hover:text-white'
-        }`}
-    >
-      {/* Active bar — slide in từ trái */}
-      <div
-        style={{ transition: `opacity 250ms ${EASE}, transform 250ms ${EASE}` }}
-        className={`absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-emerald-300
-          ${isActive ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-1'}`}
-      />
-
-      {/* Icon — kích thước cố định, không bị layout shift */}
-      <div
-        className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center
-          rounded-lg transition-colors duration-200
-          ${
-            isActive
-              ? 'bg-emerald-400/25 text-emerald-100'
-              : 'bg-white/[0.06] group-hover:bg-white/[0.10]'
-          }`}
-      >
-        <item.icon
-          className={`h-5 w-5 transition-colors duration-200 ${
-            isActive ? 'text-emerald-300' : 'text-white/50'
-          }`}
-        />
-      </div>
-
-      {/*
-        Label — max-width clip + opacity fade, KHÔNG unmount.
-        Giúp text không "bật" đột ngột khi sidebar mở ra.
-        opacity delay 40ms để chữ bắt đầu fade sau khi width đã mở một chút.
-      */}
-      <span
-        style={{
-          transition: `max-width 280ms ${EASE}, opacity 220ms 40ms ${EASE}`,
-        }}
-        className={`relative z-10 overflow-hidden whitespace-nowrap
-          text-sm font-semibold
-          ${isCollapsed ? 'max-w-0 opacity-0' : 'max-w-[200px] opacity-100'}`}
-      >
-        {label}
-      </span>
-
-      {/* Hover shimmer */}
-      <div
-        className="absolute inset-0 bg-gradient-to-r from-white/[0.05] to-transparent
-        opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-      />
-    </div>
-  </Link>
-);
 
 export default Sidebar;

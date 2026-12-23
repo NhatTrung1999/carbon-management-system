@@ -1,6 +1,12 @@
 import { useFormik } from 'formik';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  CloudUpload,
+  Eye,
+  Search as SearchIcon,
+  type LucideIcon,
+} from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import {
   getDataCat1AndCat4,
@@ -11,8 +17,12 @@ import { fetchDataAutoSendCMSCat1AndCat4 } from '../../../features/autosendcmsSl
 import { createLogCat1AndCat4 } from '../../../features/logcatSlice';
 import cmsApi from '../../../api/cms';
 import { Toast } from '../../../utils/Toast';
+import Button from '../../common/Button';
 import Checkbox from '../../common/Checkbox';
-import CategorySearchForm from '../CategorySearchForm';
+import Input from '../../common/Input';
+import Select from '../../common/Select';
+import ExcelIcon from '../../../assets/images/excel-icon.png';
+import { FACTORIES } from '../../../utils/constants';
 import { toastStatus, logResultToastOptions } from '../../../utils/toastResult';
 import i18n from '../../../i18n';
 
@@ -31,6 +41,21 @@ const CMS_TOAST_BASE = {
   allowOutsideClick: false,
   allowEscapeKey: false,
 };
+
+// Small screens: two fields per row if a date fits, and buttons that fill their row.
+const FIELD =
+  'min-w-0 flex-[1_1_max(50%_-_6px,130px)] menu:max-w-[230px] menu:flex-[1_1_150px]';
+const ACTION = 'flex-auto menu:flex-none';
+
+/** Between 901px and 1420px the row of buttons has no room for icons. */
+const ACTION_ICON = 'menu:max-[1420px]:hidden';
+
+const withIcon = (Icon: LucideIcon, text: string, className = '') => (
+  <span className="flex items-center gap-2">
+    <Icon size={20} strokeWidth={1.7} className={`shrink-0 ${className}`} />
+    {text}
+  </span>
+);
 
 type Props = {
   activeSort: { sortField: string; sortOrder: string };
@@ -190,25 +215,59 @@ const Search = ({
     setLoadingCMS(false);
   };
 
+  const cmsCount = autoSendCMSCat1AndCat4?.length ?? 0;
+
   return (
-    <CategorySearchForm
-      onSubmit={formik.handleSubmit}
-      dateFrom={formik.values.dateFrom}
-      dateTo={formik.values.dateTo}
-      factory={formik.values.factory}
-      handleChange={formik.handleChange}
-      dockeyOptions={DOCKEY_OPTIONS}
-      dockey={formik.values.dockey}
-      cmsCount={autoSendCMSCat1AndCat4?.length ?? 0}
-      loadingFetch={loadingFetch}
-      loadingCMS={loadingCMS}
-      loadingExcel={loadingExcel}
-      loadingPreview={loadingPreview}
-      onSendToCMS={onSendToCMS}
-      onExportExcel={onExportExcel}
-      onPreviewPayload={onPreviewPayload}
-      extraFilters={
-        <>
+    <form onSubmit={formik.handleSubmit} className="relative shrink-0">
+      <div className="flex flex-wrap items-end gap-3 px-4 pt-4 menu:px-6 menu:pt-[18px]">
+        <div className={FIELD}>
+          <Input
+            label={t('main.date_from')}
+            type="date"
+            name="dateFrom"
+            value={formik.values.dateFrom}
+            onChange={formik.handleChange}
+          />
+        </div>
+        <div className={FIELD}>
+          <Input
+            label={t('main.date_to')}
+            type="date"
+            name="dateTo"
+            value={formik.values.dateTo}
+            onChange={formik.handleChange}
+          />
+        </div>
+        <div className={FIELD}>
+          <Select
+            label={t('main.factory')}
+            name="factory"
+            value={formik.values.factory}
+            onChange={formik.handleChange}
+            isShowAllSelect={true}
+            showAllSelect={true}
+            options={FACTORIES}
+          />
+        </div>
+        <div className={FIELD}>
+          <Select
+            label={t('cat1andcat4.dockey')}
+            name="dockey"
+            value={formik.values.dockey}
+            onChange={formik.handleChange}
+            options={DOCKEY_OPTIONS}
+          />
+        </div>
+        <Button
+          label={withIcon(SearchIcon, t('main.search'))}
+          type="submit"
+          variant="search"
+          className="flex-[1_1_100%] menu:flex-none"
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 px-4 pt-3.5 pb-4 menu:px-6 menu:py-4">
+        <div className="-ml-2.5 flex flex-wrap gap-0.5">
           <Checkbox
             title={t('cat1andcat4.qty_usage')}
             id="usage"
@@ -237,9 +296,53 @@ const Search = ({
             checked={formik.values.departure}
             onChange={formik.handleChange}
           />
-        </>
-      }
-    />
+        </div>
+
+        <div className="flex flex-auto flex-wrap gap-2 menu:flex-none">
+          <Button
+            label={withIcon(
+              Eye,
+              loadingPreview
+                ? t('common.loading')
+                : t('common.preview_payload'),
+              `text-emerald-200 ${ACTION_ICON}`,
+            )}
+            type="button"
+            onClick={onPreviewPayload}
+            variant="secondary"
+            className={ACTION}
+            disabled={loadingPreview}
+          />
+          <Button
+            label={
+              loadingExcel ? t('common.loading') : t('main.export_excel_file')
+            }
+            type="button"
+            onClick={onExportExcel}
+            variant="excel"
+            className={`${ACTION} menu:max-[1420px]:[&>img]:hidden`}
+            imgSrc={ExcelIcon}
+            disabled={loadingExcel}
+          />
+          <Button
+            label={withIcon(
+              CloudUpload,
+              loadingFetch
+                ? t('common.loading_erp')
+                : loadingCMS
+                  ? t('common.loading')
+                  : `${t('main.send_to_CMS')} (${cmsCount})`,
+              ACTION_ICON,
+            )}
+            type="button"
+            onClick={onSendToCMS}
+            variant="cms"
+            className={ACTION}
+            disabled={loadingCMS || loadingFetch || cmsCount === 0}
+          />
+        </div>
+      </div>
+    </form>
   );
 };
 

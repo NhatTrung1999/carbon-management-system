@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useState, useRef, useEffect, useId, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useClickOutside } from '../../hooks/useClickOutside';
-import { EASE } from '../../utils/constants';
+import { EASE, LAKE_FIELD, LAKE_LABEL } from '../../utils/constants';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -20,6 +20,7 @@ export interface SelectProps {
   onChange?: (e: React.ChangeEvent<HTMLSelectElement>) => void;
   classNameLabel?: string;
   customClassNameSelect?: string;
+  customClassNameDropdown?: string;
   showAllSelect?: boolean;
   isShowAllSelect?: boolean;
   readOnly?: boolean;
@@ -52,6 +53,7 @@ const Select = (props: SelectProps) => {
     onChange,
     classNameLabel,
     customClassNameSelect,
+    customClassNameDropdown,
     showAllSelect,
     isShowAllSelect,
     readOnly,
@@ -188,7 +190,8 @@ const Select = (props: SelectProps) => {
             : `scaleY(0.94) translateY(${pos.openUp ? '4px' : '-4px'})`,
           pointerEvents: open ? 'auto' : 'none',
         }}
-        className="overflow-hidden rounded-xl border border-white/[0.12] shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur-[40px]"
+        className={`overflow-hidden rounded-xl border border-white/[0.12] shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur-[40px]
+          lake:min-w-[200px] lake:bg-popup ${customClassNameDropdown ?? ''}`}
       >
         {/* Top shimmer */}
         <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
@@ -275,7 +278,7 @@ const Select = (props: SelectProps) => {
           id={`${listboxId}-label`}
           className={`text-xs font-semibold uppercase tracking-[0.12em]
             ${hasError ? 'text-red-400' : 'text-white'}
-            ${classNameLabel ?? ''}`}
+            ${classNameLabel ?? ''} ${LAKE_LABEL}`}
         >
           {label}
         </label>
@@ -301,10 +304,10 @@ const Select = (props: SelectProps) => {
               ? 'border-red-400/40 focus:border-red-400/60 focus:ring-2 focus:ring-red-400/15'
               : open
                 ? 'border-emerald-400/50 ring-2 ring-emerald-400/15'
-                : 'border-white/[0.10] hover:border-white/20'
+                : 'border-white/[0.10] hover:border-white/20 lake:border-white/16 lake:hover:border-white/30'
           }
           ${readOnly ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'}
-          ${customClassNameSelect ?? ''}`}
+          ${LAKE_FIELD} ${customClassNameSelect ?? ''}`}
       >
         <span className={selected ? 'text-white' : 'text-white/40'}>
           {selected?.name ?? t('common.select_placeholder')}

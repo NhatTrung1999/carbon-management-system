@@ -14,7 +14,9 @@ const Checkbox = ({ title, id, name, checked, onChange }: Props) => (
     className="group inline-flex cursor-pointer items-center gap-2.5
       rounded-xl border border-white/[0.10] bg-white/[0.05] px-3 py-2
       backdrop-blur-sm transition-all duration-200
-      hover:border-emerald-400/30 hover:bg-emerald-400/10"
+      hover:border-emerald-400/30 hover:bg-emerald-400/10
+      lake:min-h-[42px] lake:rounded-[14px] lake:px-2.5 lake:py-0 lake:backdrop-blur-none
+      lake:not-hover:border-transparent lake:not-hover:bg-transparent"
   >
     {/* Hidden native input — still accessible */}
     <input
@@ -33,14 +35,16 @@ const Checkbox = ({ title, id, name, checked, onChange }: Props) => (
         transition-all duration-200
         peer-checked:border-emerald-400/60 peer-checked:bg-emerald-400/20
         peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400/50 peer-focus-visible:ring-offset-0
-        group-hover:border-white/30"
+        group-hover:border-white/30
+        lake:border-white/38 lake:peer-checked:border-emerald-300 lake:peer-checked:bg-emerald-700"
     >
       {/* Checkmark — scale in when checked */}
       <svg
         viewBox="0 0 12 12"
         className="h-3 w-3 text-emerald-300 transition-all duration-200
           scale-0 opacity-0 peer-checked:scale-100 peer-checked:opacity-100
-          [.peer:checked~span>&]:scale-100 [.peer:checked~span>&]:opacity-100"
+          [.peer:checked~span>&]:scale-100 [.peer:checked~span>&]:opacity-100
+          lake:text-white"
         fill="none"
         stroke="currentColor"
         strokeWidth="2.2"
@@ -58,7 +62,8 @@ const Checkbox = ({ title, id, name, checked, onChange }: Props) => (
       transition-colors duration-200
       group-hover:text-white/80
       peer-checked:text-white/90
-      [.peer:checked~span+&]:text-white/90"
+      [.peer:checked~span+&]:text-white/90
+      lake:text-white/88"
     >
       {title}
     </span>

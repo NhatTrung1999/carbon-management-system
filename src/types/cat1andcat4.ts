@@ -1,3 +1,5 @@
+import type { TableHeaderProps } from './table';
+
 export interface ICat1AndCat4Data {
   No: number;
   PurDate: string;
@@ -7,8 +9,8 @@ export interface ICat1AndCat4Data {
   MatID: string;
   MatName: string;
   QtyReceive: number;
-  UnitWeight: number;
-  WeightUnitkg: number;
+  UnitWeight: number | null;
+  WeightUnitkg: number | null;
   SupplierCode: string;
   FactoryCode: string;
   Style: string;
@@ -72,7 +74,7 @@ export interface IStyleAutoFill {
   UpdatedAt: string;
 }
 
-export const HEADER = [
+export const HEADER: TableHeaderProps[] = [
   { name: 'cat1andcat4.no', state: 'No', sort: true },
   { name: 'cat1andcat4.factory_code', state: 'FactoryCode', sort: true },
   { name: 'cat1andcat4.pur_date', state: 'PurDate', sort: true },
@@ -80,9 +82,24 @@ export const HEADER = [
   { name: 'cat1andcat4.purchase_order', state: 'PurNo', sort: true },
   { name: 'cat1andcat4.received_no', state: 'ReceivedNo', sort: true },
   { name: 'cat1andcat4.material_no', state: 'MatID', sort: true },
-  { name: 'cat1andcat4.qty_receive', state: 'QtyReceive', sort: true },
-  { name: 'cat1andcat4.unit_weight', state: 'UnitWeight', sort: true },
-  { name: 'cat1andcat4.weight', state: 'Weight_Unitkg', sort: true },
+  {
+    name: 'cat1andcat4.qty_receive',
+    state: 'QtyReceive',
+    sort: true,
+    align: 'right',
+  },
+  {
+    name: 'cat1andcat4.unit_weight',
+    state: 'UnitWeight',
+    sort: true,
+    align: 'right',
+  },
+  {
+    name: 'cat1andcat4.weight',
+    state: 'Weight_Unitkg',
+    sort: true,
+    align: 'right',
+  },
   { name: 'cat1andcat4.supplier_code', state: 'SupplierCode', sort: true },
   { name: 'cat1andcat4.style', state: 'Style', sort: true },
   {

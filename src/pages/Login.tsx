@@ -1,16 +1,27 @@
-import { GrLanguage } from 'react-icons/gr';
-import { FaUser, FaLock, FaArrowRight } from 'react-icons/fa6';
-import { useEffect } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import * as Yup from 'yup';
 import { useFormik } from 'formik';
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Globe,
+  Lock,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 
 import { useNavigate } from 'react-router';
+import Button from '../components/common/Button';
+import Input from '../components/common/Input';
+import { LoadingIntro } from '../components/common/Loading';
+import Select from '../components/common/Select';
 
 import { LANGUAGES } from '../utils/constants';
 import { useAppDispatch } from '../app/hooks';
 import { login } from '../features/authSlice';
 
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import backgroundLogin from '../assets/images/background-login.webp';
 import { Toast } from '../utils/Toast';
 import appI18n from '../i18n';
@@ -23,6 +34,36 @@ const validationSchema = Yup.object().shape({
 
   password: Yup.string().required(required),
 });
+
+// The entrance animations wait until the loading intro is gone.
+const INTRO_MS = 3000;
+const AFTER_INTRO = { transitionDelay: `${INTRO_MS}ms` };
+
+// Card look of the shared Input / Select. "!" wins over the component's own classes.
+const CONTROL =
+  'h-12 text-ellipsis rounded-[14px]! bg-[#020d0a]/36! pl-12 max-lg:text-base!';
+
+// Browsers paint autofilled fields light; the endless transition keeps them dark.
+const AUTOFILL =
+  'autofill:[transition:background-color_99999s] autofill:[-webkit-text-fill-color:#fff]';
+
+/** Input look; a field with an error keeps the red border of the component. */
+const inputClass = (error?: string) =>
+  `${CONTROL} ${AUTOFILL} placeholder:text-white/66! ${error ? '' : 'not-focus:border-white/16!'}`;
+
+type FieldProps = { icon: LucideIcon; children: ReactNode };
+
+/** Shared form control with an icon inside its left edge. */
+const Field = ({ icon: Icon, children }: FieldProps) => (
+  <div className="relative">
+    {children}
+    <Icon
+      size={18}
+      strokeWidth={1.9}
+      className="pointer-events-none absolute left-[17px] top-[37px] text-emerald-200"
+    />
+  </div>
+);
 
 const Login = () => {
   const navigate = useNavigate();
@@ -67,210 +108,163 @@ const Login = () => {
     i18n.changeLanguage(savedLang);
   }, [i18n, savedLang]);
 
+  const [showPassword, setShowPassword] = useState(false);
+
+  const userIdError = formik.touched.userid ? formik.errors.userid : undefined;
+  const passwordError = formik.touched.password
+    ? formik.errors.password
+    : undefined;
+
+  // Burmese has marks above and below its letters, so headings need taller lines.
+  const isBurmese = i18n.language === 'mm';
+
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#07110c]">
-      {/* BACKGROUND */}
-      <div className="absolute inset-0">
-        {/* IMAGE */}
-        <div
-          className="absolute inset-0 scale-110 bg-cover bg-center blur-[3px] opacity-[0.65]"
-          style={{
-            backgroundImage: `url(${backgroundLogin})`,
-          }}
+    // The document never scrolls (see index.css), so small screens scroll this box.
+    <div className="h-dvh overflow-y-auto bg-[#081c1b] text-white scrollbar-thin-emerald">
+      <LoadingIntro duration={INTRO_MS} />
+
+      <main className="relative isolate flex min-h-full flex-col gap-8 overflow-hidden px-[clamp(24px,5vw,96px)] py-[clamp(24px,min(5vw,7vh),72px)] lg:flex-row lg:gap-12">
+        {/* BACKGROUND */}
+        <img
+          src={backgroundLogin}
+          alt=""
+          style={AFTER_INTRO}
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-[60%_100%] transition-[scale] duration-2600 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none starting:scale-105"
         />
+        <div className="absolute inset-0 -z-10 bg-linear-to-b from-[#081c1b]/70 to-[#081c1b]/56 lg:bg-linear-to-r lg:from-[#081c1b]/42 lg:via-[#081c1b]/30 lg:via-42% lg:to-[#081c1b]/0 lg:to-60%" />
 
-        {/* OVERLAY */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#07110c]/20 via-[#0f172a]/15 to-[#07110c]/25" />
-
-        {/* GLOW */}
-        <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-emerald-500/15 blur-3xl" />
-
-        <div className="absolute bottom-0 right-0 h-[600px] w-[600px] rounded-full bg-green-400/10 blur-3xl" />
-
-        {/* GRID */}
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage: `
-              linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)
-            `,
-            backgroundSize: '42px 42px',
-          }}
-        />
-      </div>
-
-      {/* MAIN */}
-      <div className="relative z-10 flex min-h-screen flex-col lg:flex-row">
         {/* LEFT */}
-        <div className="hidden flex-1 flex-col justify-between px-16 py-20 lg:flex">
-          <div>
-            <div className="text-[6vw] font-black leading-none tracking-tight text-white drop-shadow-[0_0_30px_rgba(16,185,129,0.35)]">
-              Carbon
+        <section className="flex min-w-0 flex-col gap-6 lg:flex-1 lg:justify-between lg:gap-14">
+          <h1
+            className={`w-max max-w-full text-[clamp(min(48px,13vw),min(6.6vw,11.4vh),100px)] font-light tracking-[-0.035em] ${isBurmese ? 'leading-normal' : 'leading-none'}`}
+          >
+            {t('main.login_title_1')}
+            <strong className="block font-bold text-emerald-200">
+              {t('main.login_title_2')}
+            </strong>
+            <span className="mt-[22px] flex items-center gap-[18px] pl-1 text-xl font-semibold uppercase leading-none tracking-[0.34em]">
+              {t('main.website')}
+              <span className="h-px min-w-16 flex-1 bg-linear-to-r from-white/75 via-[#ffe2ab]/90 via-70% to-[#ffe2ab]/0" />
+            </span>
+          </h1>
+
+          <p className="max-w-[640px] text-pretty text-[15px] font-medium leading-[1.7] text-white/80 sm:text-[17px]">
+            <Trans
+              i18nKey="main.app_description"
+              components={{
+                hl: <strong className="font-bold text-white" />,
+                cms: <strong className="font-bold text-emerald-200" />,
+              }}
+            />
+          </p>
+        </section>
+
+        {/* RIGHT: equal space above (before:) and below keeps the card centered */}
+        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col before:flex-1 lg:flex-none">
+          <form
+            onSubmit={formik.handleSubmit}
+            style={AFTER_INTRO}
+            className="relative flex flex-col gap-[clamp(15px,2vh,18px)] rounded-[28px] bg-[radial-gradient(260px_320px_at_0%_44%,rgba(255,214,150,0.2),transparent_76%),linear-gradient(rgba(14,58,52,0.72),rgba(5,26,25,0.84))] px-6 pb-[clamp(30px,4.4vh,40px)] pt-[clamp(28px,4.2vh,38px)] shadow-[0_36px_90px_rgba(2,13,10,0.5)] backdrop-blur-[36px] backdrop-saturate-[0.7] transition-[opacity,translate] duration-900 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:px-[38px] starting:translate-y-[18px] starting:opacity-0 [&_.text-red-400]:text-red-200"
+          >
+            {/* LIGHT RIM */}
+            <span className="pointer-events-none absolute inset-0 rounded-[28px] bg-[radial-gradient(360px_300px_at_0%_44%,rgba(255,232,186,0.95),transparent_74%),linear-gradient(rgba(255,255,255,0.3),rgba(255,255,255,0.09))] p-[1.5px] [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]" />
+
+            {/* HEADER */}
+            <div className="mb-2.5">
+              <h2
+                className={`text-balance text-[clamp(28px,min(9.6vw,5vh),40px)] font-bold tracking-[-0.02em] ${isBurmese ? 'leading-normal' : 'leading-[1.1]'}`}
+              >
+                {t('main.welcome_back')}
+              </h2>
+              <p className="mt-1.5 font-medium leading-[1.4] text-white/82">
+                {t('main.sign_in_to_continue')}
+              </p>
             </div>
 
-            <div className="pl-28 text-[4vw] font-black leading-none tracking-tight text-emerald-300 drop-shadow-[0_0_30px_rgba(16,185,129,0.35)]">
-              Management
-            </div>
+            {/* USER ID */}
+            <Field icon={UserRound}>
+              <Input
+                label={t('main.user_id')}
+                type="text"
+                name="userid"
+                value={formik.values.userid}
+                onChange={formik.handleChange}
+                placeholder={t('main.enter_user_id')}
+                helperText={userIdError}
+                customClassNameInput={inputClass(userIdError)}
+              />
+            </Field>
 
-            <div className="pl-56 text-[2.5vw] font-black leading-none tracking-tight text-white/80 drop-shadow-[0_0_30px_rgba(255,255,255,0.15)]">
-              Website
-            </div>
-          </div>
+            {/* PASSWORD */}
+            <Field icon={Lock}>
+              <Input
+                label={t('main.password')}
+                type={showPassword ? 'text' : 'password'}
+                name="password"
+                value={formik.values.password}
+                onChange={formik.handleChange}
+                placeholder={t('main.enter_password')}
+                helperText={passwordError}
+                // Edge draws its own reveal button; hide it, ours is next to it.
+                customClassNameInput={`${inputClass(passwordError)} pr-12 [&::-ms-reveal]:hidden`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((shown) => !shown)}
+                aria-label={t(
+                  showPassword ? 'main.hide_password' : 'main.show_password',
+                )}
+                className="absolute right-0.5 top-[22px] grid h-12 w-[46px] cursor-pointer place-items-center rounded-[14px] text-white/82 outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-400/50"
+              >
+                {showPassword ? (
+                  <Eye size={20} strokeWidth={1.7} />
+                ) : (
+                  <EyeOff size={20} strokeWidth={1.7} />
+                )}
+              </button>
+            </Field>
 
-          <div className="max-w-[520px]">
-            <div className="mb-4 text-sm font-bold uppercase tracking-[0.25em] text-emerald-300">
-              {t('main.carbon_management_website')}
-            </div>
+            {/* LANGUAGE */}
+            <Field icon={Globe}>
+              <Select
+                label={t('main.language')}
+                name="language"
+                options={LANGUAGES}
+                value={formik.values.language}
+                onChange={(e) => {
+                  const lang = e.target.value;
 
-            <p className="text-sm leading-8 text-slate-100">
-              {t('main.app_description')}
-            </p>
-          </div>
+                  // First, so that error messages on screen switch language too.
+                  i18n.changeLanguage(lang);
+
+                  formik.setFieldValue('language', lang);
+
+                  localStorage.setItem('lang', lang);
+                }}
+                customClassNameSelect={`${CONTROL} not-aria-expanded:border-white/16!`}
+              />
+            </Field>
+
+            {/* BUTTON */}
+            <div className="relative mt-2.5 grid rounded-[14px] bg-emerald-700 shadow-[0_14px_34px_rgba(0,188,125,0.32)]">
+              <Button
+                type="submit"
+                label={t('main.login')}
+                className="h-[52px] rounded-[14px]! text-base! font-semibold! text-white!"
+              />
+              <ArrowRight
+                size={20}
+                className="pointer-events-none absolute right-5 top-4"
+              />
+            </div>
+          </form>
+
+          {/* FOOTER */}
+          <p className="flex min-h-12 flex-1 items-end justify-center text-xs font-medium leading-[1.4] text-white/76 lg:min-h-10 lg:justify-end">
+            {t('main.carbon_management_website')} © {new Date().getFullYear()}
+          </p>
         </div>
-
-        {/* RIGHT */}
-        <div className="relative flex w-full items-center justify-center px-6 py-10 lg:max-w-[540px]">
-          {/* GLASS CARD */}
-          <div className="relative w-full max-w-md overflow-hidden rounded-[34px] border border-white/[0.18] bg-white/[0.04] p-8 shadow-[0_10px_80px_rgba(0,0,0,0.35)] backdrop-blur-[40px]">
-            {/* GLASS REFLECTION */}
-            <div className="pointer-events-none absolute inset-0 rounded-[34px] bg-gradient-to-br from-white/[0.28] via-white/[0.03] to-transparent" />
-
-            {/* BORDER GLOW */}
-            <div className="pointer-events-none absolute inset-0 rounded-[34px] border border-white/[0.10]" />
-
-            {/* CONTENT */}
-            <div className="relative z-10">
-              {/* HEADER */}
-              <div>
-                <h2 className="text-center text-3xl font-bold tracking-tight text-white">
-                  {t('main.welcome_back')}
-                </h2>
-
-                <p className="mt-2 text-center text-sm text-slate-100">
-                  {t('main.sign_in_to_continue')}
-                </p>
-              </div>
-
-              {/* FORM */}
-              <form onSubmit={formik.handleSubmit} className="mt-10 space-y-5">
-                {/* USER ID */}
-                <div>
-                  <label className="block text-sm font-medium text-slate-100">
-                    {t('main.user_id')}
-                  </label>
-
-                  <div className="mt-2 flex items-center overflow-hidden rounded-2xl border border-white/[0.10] bg-white/[0.03] backdrop-blur-2xl transition-all duration-300 focus-within:border-emerald-400/40 focus-within:bg-white/[0.05] focus-within:ring-4 focus-within:ring-emerald-500/10">
-                    <input
-                      type="text"
-                      name="userid"
-                      className="block w-full bg-transparent px-4 py-3 sm:px-5 text-sm text-white outline-none placeholder:text-slate-300"
-                      value={formik.values.userid}
-                      onChange={formik.handleChange}
-                      autoComplete="off"
-                      placeholder={t('main.enter_user_id')}
-                    />
-
-                    <div className="px-5 text-slate-200">
-                      <FaUser />
-                    </div>
-                  </div>
-
-                  <div className="mt-1 text-xs text-red-200">
-                    {formik.errors.userid && formik.touched.userid
-                      ? formik.errors.userid
-                      : null}
-                  </div>
-                </div>
-
-                {/* PASSWORD */}
-                <div>
-                  <label className="block text-sm font-medium text-slate-100">
-                    {t('main.password')}
-                  </label>
-
-                  <div className="mt-2 flex items-center overflow-hidden rounded-2xl border border-white/[0.10] bg-white/[0.03] backdrop-blur-2xl transition-all duration-300 focus-within:border-emerald-400/40 focus-within:bg-white/[0.05] focus-within:ring-4 focus-within:ring-emerald-500/10">
-                    <input
-                      type="password"
-                      name="password"
-                      className="block w-full bg-transparent px-4 py-3 sm:px-5 text-sm text-white outline-none placeholder:text-slate-300"
-                      value={formik.values.password}
-                      onChange={formik.handleChange}
-                      autoComplete="off"
-                      placeholder={t('main.enter_password')}
-                    />
-
-                    <div className="px-5 text-slate-200">
-                      <FaLock />
-                    </div>
-                  </div>
-
-                  <div className="mt-1 text-xs text-red-200">
-                    {formik.errors.password && formik.touched.password
-                      ? formik.errors.password
-                      : null}
-                  </div>
-                </div>
-
-                {/* LANGUAGE */}
-                <div>
-                  <label className="block text-sm font-medium text-slate-100">
-                    {t('main.language')}
-                  </label>
-
-                  <div className="mt-2 flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/[0.10] bg-white/[0.03] text-slate-100 backdrop-blur-2xl">
-                      <GrLanguage size={20} />
-                    </div>
-
-                    <select
-                      value={formik.values.language}
-                      onChange={(e) => {
-                        const lang = e.target.value;
-
-                        formik.setFieldValue('language', lang);
-
-                        i18n.changeLanguage(lang);
-
-                        localStorage.setItem('lang', lang);
-                      }}
-                      name="language"
-                      className="h-12 w-full rounded-2xl border border-white/[0.10] bg-white/[0.03] px-5 text-sm text-white outline-none backdrop-blur-2xl transition-all duration-300 focus:border-emerald-400/40 focus:bg-white/[0.05] focus:ring-4 focus:ring-emerald-500/10"
-                    >
-                      {LANGUAGES.map((itemLanguages, indexLanguages) => (
-                        <option
-                          value={itemLanguages.value}
-                          key={indexLanguages}
-                          className="bg-[#0f172a]"
-                        >
-                          {itemLanguages.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* BUTTON */}
-                <div className="pt-3">
-                  <button
-                    type="submit"
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-emerald-300/20 bg-emerald-500/70 text-base font-semibold text-white shadow-[0_8px_30px_rgba(16,185,129,0.28)] backdrop-blur-2xl transition-all duration-300 hover:bg-emerald-400/80 hover:shadow-[0_10px_40px_rgba(16,185,129,0.40)] active:scale-[0.98]"
-                  >
-                    {t('main.login')}
-
-                    <FaArrowRight className="text-sm" />
-                  </button>
-                </div>
-              </form>
-
-              {/* FOOTER */}
-              <div className="mt-8 border-t border-white/[0.08] pt-6 text-center text-xs text-slate-200">
-                Carbon Management Website © {new Date().getFullYear()}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      </main>
     </div>
   );
 };

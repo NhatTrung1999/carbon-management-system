@@ -10,7 +10,12 @@ import { useInfiniteList } from '../../hooks/useInfiniteList';
 import type { TableHeaderProps } from '../../types/table';
 import type { DateFactoryFilter } from '../../types/query';
 import type { PagedList } from '../../features/helpers';
-import { DEFAULT_FACTORY, FACTORIES, FILTER_GRID } from '../../utils/constants';
+import {
+  DEFAULT_FACTORY,
+  FACTORIES,
+  FILTER_GRID,
+  SCROLL_ROOM,
+} from '../../utils/constants';
 import { downloadBlob } from '../../utils/download';
 import { todayLocal } from '../../utils/formatDate';
 import { Toast } from '../../utils/Toast';
@@ -159,6 +164,7 @@ const LoggingPage = <T extends object>({
           onSortChange={setActiveSort}
           tableRef={tableRef}
           onScroll={onScroll}
+          className={hasMore && items.length > 0 ? SCROLL_ROOM : undefined}
           dateFields={['CreatedAt']}
         />
       </div>

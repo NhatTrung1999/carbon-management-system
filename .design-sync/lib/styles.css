@@ -1,0 +1,46 @@
+/* The app's stylesheet, compiled for the design system. */
+@import '../../src/styles/index.css';
+
+@source "../previews";
+@source not "../*.md";
+@source not "../docs";
+/* Its background photo is a url() relative to src/pages/, and no exported component uses it. */
+@source not "../../src/pages/NotFound.tsx";
+
+/* Tailwind only emits classes it finds in use. A design is built after this file is
+   compiled, so the layout and text utilities the app's idiom relies on are listed here. */
+@source inline("{sm:,md:,lg:,xl:,}{block,hidden,flex,inline-flex,grid,flex-row,flex-col,flex-wrap,flex-1}");
+@source inline("{shrink-0,grow,relative,absolute,fixed,sticky,inset-0,min-w-0,min-h-0,truncate,uppercase,mx-auto,ml-auto,mr-auto}");
+@source inline("{sm:,md:,lg:,xl:,}{items,justify}-{start,center,end}");
+@source inline("{sm:,md:,lg:,xl:,}justify-between");
+@source inline("{items-stretch,items-baseline,self-start,self-center,self-end}");
+@source inline("{sm:,md:,lg:,xl:,}grid-cols-{1,2,3,4,5,6,12}");
+@source inline("{sm:,md:,lg:,xl:,}col-span-{1,2,3,4,5,6,8,12}");
+@source inline("{sm:,}{gap,p,px,py,pt,pb,pl,pr,m,mx,my,mt,mb,ml,mr}-{0,1,2,3,4,5,6,8,10,12,16}");
+@source inline("{gap,p,px,py,mt,mb}-{0.5,1.5,2.5}");
+@source inline("space-y-{1,2,3,4,5,6,8}");
+@source inline("{w,h}-{full,screen,auto,4,5,6,8,10,12,16,20,24}");
+@source inline("{sm:,}{w-full,w-auto}");
+@source inline("{min-h-screen,min-h-full}");
+@source inline("max-w-{xs,sm,md,lg,xl,2xl,3xl,4xl,5xl,6xl,7xl,full}");
+@source inline("{sm:,}text-{xs,sm,base,lg,xl,2xl,3xl,4xl}");
+@source inline("text-{left,center,right}");
+@source inline("font-{normal,medium,semibold,bold}");
+@source inline("{leading-tight,leading-relaxed,tracking-wide,tracking-tight}");
+@source inline("rounded-{md,lg,xl,2xl,full}");
+@source inline("{border,border-t,border-b,border-l,border-r}");
+@source inline("overflow-{hidden,auto,x-auto,y-auto}");
+@source inline("text-white{,/30,/40,/50,/60,/70,/80,/90}");
+@source inline("bg-white/{5,10}");
+@source inline("border-white/{5,10,20}");
+@source inline("{text,bg,border}-{emerald,red,amber,blue}-{300,400,500}");
+@source inline("{bg,border}-{emerald,red,amber,blue}-400/{10,15,20,30,40}");
+
+/* The app draws its pages on a dark, full-screen photo (src/layouts/MainLayout.tsx) and
+   every component is translucent white, so nothing is legible without a dark ground.
+   This is the app's own solid dark, from src/components/common/Loading.tsx. The app
+   scrolls inside panels and locks the page; a design has to be able to scroll. */
+html body {
+  background-color: #081c1b;
+  overflow: auto;
+}

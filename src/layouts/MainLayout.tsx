@@ -1,61 +1,47 @@
 import { Outlet } from 'react-router';
 import Header from '../components/common/Header';
+import { LoadingIntro } from '../components/common/Loading';
 import Sidebar from '../components/common/Sidebar';
 import { Suspense, useState } from 'react';
 import backgroundDashboard from '../assets/images/background-dashboard.webp';
 
 const MainLayout = () => {
-  const [isOpenSideBar, setIsOpenSideBar] = useState(
-    // Collapsed by default below xl (1280px) so the 300px sidebar does not squeeze the page.
-    () => typeof window !== 'undefined' && window.innerWidth < 1280,
+  // Narrow windows start with the small side menu, so it does not squeeze the page.
+  const [isCollapsed, setIsCollapsed] = useState(
+    () => window.innerWidth < 1180,
   );
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <div className="relative h-screen overflow-hidden">
-      {/* ── Background layer ── */}
-      <div className="fixed inset-0 -z-10">
-        {/* Ảnh nền */}
-        <img
-          src={backgroundDashboard}
-          alt=""
-          aria-hidden="true"
-          className="h-full w-full object-cover object-center"
-        />
-        {/* Dark overlay giữ contrast cho glass */}
-        <div className="absolute inset-0 bg-[#020d0a]/70" />
-        {/* Gradient vignette — làm sâu các góc */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(2,13,10,0.6)_100%)]" />
-      </div>
+    // --sun: distance of the sun in the picture from the right edge. The light on
+    // the header and on the panel of a page follows it.
+    <div className="group/shell relative isolate flex h-dvh flex-col overflow-hidden bg-[#081f1d] [--sun:104px] min-[1701px]:[--sun:max(172px,8.96vw)]">
+      <LoadingIntro duration={3000} />
 
-      {/* ── Orbs ambient — chuyển động nhẹ ── */}
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute -left-40 -top-40 h-[600px] w-[600px] animate-[drift_18s_ease-in-out_infinite] rounded-full bg-emerald-900/40 blur-[100px]" />
-        <div className="absolute -bottom-32 right-0 h-[500px] w-[500px] animate-[drift_14s_ease-in-out_infinite_-6s] rounded-full bg-teal-900/35 blur-[100px]" />
-        <div className="absolute left-1/3 top-1/2 h-[350px] w-[350px] animate-[drift_20s_ease-in-out_infinite_-11s] rounded-full bg-emerald-800/25 blur-[80px]" />
-      </div>
-
-      {/* ── App shell ── */}
-      <Header
-        isOpenSideBar={isOpenSideBar}
-        setIsOpenSideBar={setIsOpenSideBar}
+      {/* BACKGROUND. The light glass panels of pages without the "lake" look need a
+          dark ground, so there the picture fades out below its horizon. */}
+      <img
+        src={backgroundDashboard}
+        alt=""
+        className="absolute top-0 right-[min(0px,var(--sun)_-_172px)] -z-10 h-[460px] w-[max(100%,1920px)] max-w-none object-cover object-[100%_37%] opacity-55 group-not-has-[.lake]/shell:[mask-image:linear-gradient(#000_165px,transparent_230px)] menu:opacity-100"
       />
 
-      <div className="flex h-full min-h-0">
+      <Header
+        className="z-30 mx-3 [--glow:300px_60px_at_calc(100%_-_var(--sun)_+_16px)_100%] sm:mx-4"
+        isMenuOpen={isMenuOpen}
+        onToggleMenu={() => setIsMenuOpen(!isMenuOpen)}
+      />
+
+      <div className="relative flex min-h-0 flex-1">
         <Sidebar
-          isOpenSideBar={isOpenSideBar}
-          setIsOpenSideBar={setIsOpenSideBar}
+          isCollapsed={isCollapsed}
+          onToggleCollapse={() => setIsCollapsed(!isCollapsed)}
+          isOpen={isMenuOpen}
+          onClose={() => setIsMenuOpen(false)}
         />
 
-        {/*
-          pl sync với sidebar width (300px / 78px).
-          Dùng cùng easing với sidebar để margin chạy khớp.
-        */}
-        <main
-          style={{ transition: 'padding-left 320ms cubic-bezier(0.4,0,0.2,1)' }}
-          className={`min-w-0 flex-1 overflow-y-auto overflow-x-hidden
-            px-3 pt-[78px] pb-3 sm:px-4 sm:pt-[85px] md:pr-5
-            ${isOpenSideBar ? 'md:pl-[78px]' : 'md:pl-[300px]'}`}
-        >
+        {/* The pages bring their own side padding (px-2, from sm on px-4). */}
+        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-1 pt-[17px] pb-4 scrollbar-thin-emerald sm:px-0">
           {/* Header and sidebar stay visible while the page chunk loads. */}
           <Suspense
             fallback={
@@ -68,15 +54,6 @@ const MainLayout = () => {
           </Suspense>
         </main>
       </div>
-
-      {/* Keyframes cho orbs — inject qua style tag */}
-      <style>{`
-        @keyframes drift {
-          0%,100% { transform: translate(0,0) scale(1); }
-          33%      { transform: translate(30px,-40px) scale(1.05); }
-          66%      { transform: translate(-20px,25px) scale(0.97); }
-        }
-      `}</style>
     </div>
   );
 };

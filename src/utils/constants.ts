@@ -2,10 +2,10 @@
 
 export const LANGUAGES = [
   { name: 'English', value: 'en' },
-  { name: 'Vietnamese', value: 'vn' },
-  { name: 'Chinese', value: 'tw' },
-  { name: 'Burmese', value: 'mm' },
-  { name: 'Indonesian', value: 'id' },
+  { name: 'Tiếng Việt', value: 'vn' },
+  { name: '繁體中文', value: 'tw' },
+  { name: 'မြန်မာ', value: 'mm' },
+  { name: 'Bahasa Indonesia', value: 'id' },
 ];
 
 export const FACTORIES: { name: string; value: string }[] = [
@@ -35,3 +35,16 @@ export const FILTER_GRID =
   'grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-[repeat(auto-fill,minmax(200px,220px))]';
 export const FILTER_GRID_TEXT =
   'grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-[repeat(auto-fill,minmax(220px,240px))]';
+
+/**
+ * New design: 1px more to scroll. The next rows load on scroll, which would never
+ * happen in a window so high that all loaded rows fit. Not for an empty table: it
+ * has to go back to the top.
+ */
+export const SCROLL_ROOM =
+  'lake:after:absolute lake:after:top-full lake:after:size-px';
+
+/** New design ("lake" in index.css) of the labels and fields of Input and Select. */
+export const LAKE_LABEL = 'lake:mb-0 lake:text-xs';
+export const LAKE_FIELD =
+  'lake:h-11 lake:rounded-[14px] lake:bg-[#020d0a]/34 lake:py-0 lake:pr-3.5 lake:font-semibold lake:backdrop-blur-none lake:[&>span]:truncate';

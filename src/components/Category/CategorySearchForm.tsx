@@ -1,4 +1,4 @@
-import type { FormEvent, ReactNode, ChangeEvent } from 'react';
+import type { FormEvent, ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../common/Button';
 import Input from '../common/Input';
@@ -24,8 +24,6 @@ export type CategorySearchFormProps = {
   ry?: string;
   isOpenRY?: boolean;
 
-  extraFilters?: ReactNode;
-
   cmsCount: number;
   loadingFetch: boolean;
   loadingCMS: boolean;
@@ -48,7 +46,6 @@ const CategorySearchForm = ({
   ryOptions,
   ry,
   isOpenRY = false,
-  extraFilters,
   cmsCount,
   loadingFetch,
   loadingCMS,
@@ -169,7 +166,6 @@ const CategorySearchForm = ({
           imgSrc={ExcelIcon}
           disabled={loadingPreview}
         />
-        {extraFilters}
       </div>
     </form>
   );

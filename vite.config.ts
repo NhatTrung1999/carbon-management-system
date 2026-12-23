@@ -16,4 +16,10 @@ export default defineConfig({
     },
   },
   plugins: [react(), tailwindcss()],
+  build: {
+    // The backend serves the UI from here (ServeStaticModule in backend/src/app.module.ts).
+    outDir: '../backend/frontend/dist',
+    // Outside the project root, so Vite does not clear the old build unless told to.
+    emptyOutDir: true,
+  },
 });

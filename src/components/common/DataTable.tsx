@@ -13,6 +13,7 @@ type Props<T> = {
   onScroll?: UIEventHandler<HTMLDivElement>;
   /** Columns rendered through formatDate (YYYY-MM-DD). */
   dateFields?: string[];
+  className?: string;
 };
 
 /** CommonTable whose cells are generated from header[].state, in header order. */
@@ -25,6 +26,7 @@ const DataTable = <T extends object>({
   tableRef,
   onScroll,
   dateFields = [],
+  className,
 }: Props<T>) => (
   <CommonTable
     header={header}
@@ -34,12 +36,16 @@ const DataTable = <T extends object>({
     onSortChange={onSortChange}
     tableRef={tableRef}
     onScroll={onScroll}
+    className={className}
     headerClassName="bg-[#636e61]/90 backdrop-blur-md"
     renderRow={(item) =>
       header.map((col) => {
         const value = (item as Record<string, unknown>)[col.state];
         return (
-          <Td key={col.state}>
+          <Td
+            key={col.state}
+            className={col.align === 'right' ? 'text-right' : undefined}
+          >
             {dateFields.includes(col.state)
               ? formatDate(value as string | null)
               : (value as ReactNode)}

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import AuthLayout from '../layouts/AuthLayout';
 import MainLayout from '../layouts/MainLayout';
+import Loading from '../components/common/Loading';
 import ProtectedRoute from './ProtectedRoute';
 import { useAppSelector } from '../app/hooks';
 import {
@@ -81,8 +82,7 @@ const AppRoutes = () => {
   }, [token]);
 
   return (
-    // Dark backdrop while a page chunk loads, so there is no white flash.
-    <Suspense fallback={<div className="min-h-screen bg-[#07110c]" />}>
+    <Suspense fallback={<Loading />}>
       <Routes>
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
