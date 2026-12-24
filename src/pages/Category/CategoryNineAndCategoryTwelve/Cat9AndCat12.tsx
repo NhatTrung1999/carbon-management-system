@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { HEADER } from '../../../types/cat9andcat12';
 import Search from '../../../components/Category/CategoryNineAndCategoryTwelve/Search';
 import Table from '../../../components/Category/CategoryNineAndCategoryTwelve/Table';
+import TableFrame from '../../../components/common/TableFrame';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import {
   getDataCat9AndCat12,
@@ -60,26 +61,23 @@ const Cat9AndCat12 = () => {
   });
 
   return (
-    <div className="flex min-h-full min-w-0 flex-col xl:h-full xl:min-h-0">
-      <div className="shrink-0 min-w-0 overflow-x-auto">
-        <Search
-          dateFrom={dateFrom}
-          setDateFrom={setDateFrom}
-          dateTo={dateTo}
-          setDateTo={setDateTo}
-          factory={factory}
-          setFactory={setFactory}
-          activeSort={activeSort}
-          dockey={dockey}
-          setDockey={setDockey}
-          ry={ry}
-          setRY={setRY}
-          loadingFetch={loadingFetch}
-          setLoadingFetch={setLoadingFetch}
-        />
-      </div>
-
-      <div className="mt-4 flex min-h-[320px] min-w-0 flex-col overflow-hidden xl:min-h-0 xl:flex-1">
+    <>
+      <Search
+        dateFrom={dateFrom}
+        setDateFrom={setDateFrom}
+        dateTo={dateTo}
+        setDateTo={setDateTo}
+        factory={factory}
+        setFactory={setFactory}
+        activeSort={activeSort}
+        dockey={dockey}
+        setDockey={setDockey}
+        ry={ry}
+        setRY={setRY}
+        loadingFetch={loadingFetch}
+        setLoadingFetch={setLoadingFetch}
+      />
+      <TableFrame>
         <Table
           onScroll={onScroll}
           tableRef={tableRef}
@@ -88,8 +86,8 @@ const Cat9AndCat12 = () => {
           setActiveSort={setActiveSort}
           data={cat9andcat12}
         />
-      </div>
-    </div>
+      </TableFrame>
+    </>
   );
 };
 

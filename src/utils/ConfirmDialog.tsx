@@ -112,7 +112,7 @@ const ConfirmDialog = ({
       {/* Panel */}
       <div
         className="relative w-full max-w-sm overflow-hidden rounded-2xl
-        border border-white/[0.14] bg-[#636e61]/90
+        border border-white/[0.14] bg-popup
         shadow-[0_32px_80px_rgba(0,0,0,0.55)] backdrop-blur-[48px]"
       >
         {/* Top shimmer */}

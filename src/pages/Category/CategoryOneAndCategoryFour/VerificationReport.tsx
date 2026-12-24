@@ -4,6 +4,7 @@ import categoryApi from '../../../api/category';
 import Button from '../../../components/common/Button';
 import Input from '../../../components/common/Input';
 import Select from '../../../components/common/Select';
+import SkeletonRows from '../../../components/common/SkeletonRows';
 import {
   HEADER_LOGGING_CMS as LOGGING_HEADERS,
   type ILoggingCMSData,
@@ -58,6 +59,12 @@ const COMPARISON_COLUMNS: ComparisonColumn[] = LOGGING_HEADERS.map((h) => ({
   label: h.name,
 }));
 
+/** Blank rows while loading: the status column and the compared ones. */
+const SKELETON = {
+  columns: [{}, ...COMPARISON_COLUMNS.map(() => ({}))],
+  cellClassName: 'h-11 px-4',
+};
+
 const EMPTY_SUMMARY: VerificationSummary = {
   previewCount: 0,
   loggingCount: 0,
@@ -85,28 +92,6 @@ const STATUS_BADGE: Record<string, { labelKey: string; className: string }> = {
     className: 'bg-amber-400/15  text-amber-300  ring-1 ring-amber-400/30',
   },
 };
-
-// ─── SkeletonRows ─────────────────────────────────────────────────────────────
-
-const SkeletonRows = ({ rowCount = 6 }: { rowCount?: number }) => (
-  <>
-    {Array.from({ length: rowCount }).map((_, i) => (
-      <tr key={`sk-${i}`} className="border-b border-white/[0.05]">
-        <td className="px-4 py-3">
-          <div className="h-5 w-20 animate-pulse rounded-full bg-white/[0.07]" />
-        </td>
-        {COMPARISON_COLUMNS.map((col) => (
-          <td key={`${col.key}-${i}`} className="px-4 py-3">
-            <div
-              className="h-3.5 min-w-[6rem] animate-pulse rounded-md bg-white/[0.06]"
-              style={{ animationDelay: `${i * 0.06}s` }}
-            />
-          </td>
-        ))}
-      </tr>
-    ))}
-  </>
-);
 
 // ─── VerificationTable ────────────────────────────────────────────────────────
 
@@ -152,8 +137,11 @@ const VerificationTable = ({
       <div
         ref={tableRef}
         onScroll={onScroll}
-        className="min-h-0 flex-1 overflow-auto scrollbar-thin-emerald"
+        className="relative min-h-0 flex-1 overflow-auto scrollbar-thin-emerald"
       >
+        {(loading || loadingMore) && (
+          <span role="status" aria-label="Loading" className="sr-only" />
+        )}
         <table className="w-max min-w-full text-left">
           {/* Header */}
           <thead className="sticky top-0 z-10">
@@ -179,7 +167,7 @@ const VerificationTable = ({
           {/* Body */}
           <tbody>
             {loading && rows.length === 0 ? (
-              <SkeletonRows rowCount={8} />
+              <SkeletonRows {...SKELETON} rows={8} />
             ) : rows.length > 0 ? (
               <>
                 {rows.map((row, i) => {
@@ -213,7 +201,7 @@ const VerificationTable = ({
                     </tr>
                   );
                 })}
-                {loadingMore && <SkeletonRows rowCount={3} />}
+                {loadingMore && <SkeletonRows {...SKELETON} rows={3} />}
               </>
             ) : (
               <tr>

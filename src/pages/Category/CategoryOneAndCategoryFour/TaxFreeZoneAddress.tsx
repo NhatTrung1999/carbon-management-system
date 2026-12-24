@@ -17,6 +17,14 @@ import { formatDate } from '../../../utils/formatDate';
 import { Toast } from '../../../utils/Toast';
 import i18n from '../../../i18n';
 
+const SEARCH_FIELDS = [
+  {
+    state: 'SupplierID',
+    name: 'cat1andcat4.supplier_id',
+    placeholder: 'cat1andcat4.enter_supplier_id',
+  },
+];
+
 const TaxFreeZoneAddress = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
@@ -66,6 +74,7 @@ const TaxFreeZoneAddress = () => {
       loading={loading}
       fetch={(sort) => dispatch(getTaxFreeZoneAddress(sort))}
       ImportModal={ModalTaxFreeZoneAddress}
+      searchFields={SEARCH_FIELDS}
       renderRow={(item) => {
         const isEditing = editingId === item.ID;
         return (

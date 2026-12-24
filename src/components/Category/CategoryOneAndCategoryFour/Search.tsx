@@ -1,28 +1,26 @@
 import { useFormik } from 'formik';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  CloudUpload,
-  Eye,
-  Search as SearchIcon,
-  type LucideIcon,
-} from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import {
   getDataCat1AndCat4,
   resetDataCat1AndCat4,
 } from '../../../features/categorySlice';
 import { generateFileExcel, previewPayload } from '../../../features/fileSlice';
-import { fetchDataAutoSendCMSCat1AndCat4 } from '../../../features/autosendcmsSlice';
+import {
+  clearCMSRows,
+  fetchDataAutoSendCMSCat1AndCat4,
+} from '../../../features/autosendcmsSlice';
 import { createLogCat1AndCat4 } from '../../../features/logcatSlice';
+import { getErrorMessage } from '../../../features/helpers';
 import cmsApi from '../../../api/cms';
 import { Toast } from '../../../utils/Toast';
-import Button from '../../common/Button';
 import Checkbox from '../../common/Checkbox';
-import Input from '../../common/Input';
+import SearchForm from '../../common/SearchForm';
 import Select from '../../common/Select';
-import ExcelIcon from '../../../assets/images/excel-icon.png';
-import { FACTORIES } from '../../../utils/constants';
+import CmsActions from '../CmsActions';
+import DateFactoryFields from '../DateFactoryFields';
+import { FILTER_FIELD } from '../../../utils/constants';
 import { toastStatus, logResultToastOptions } from '../../../utils/toastResult';
 import i18n from '../../../i18n';
 
@@ -42,21 +40,6 @@ const CMS_TOAST_BASE = {
   allowEscapeKey: false,
 };
 
-// Small screens: two fields per row if a date fits, and buttons that fill their row.
-const FIELD =
-  'min-w-0 flex-[1_1_max(50%_-_6px,130px)] menu:max-w-[230px] menu:flex-[1_1_150px]';
-const ACTION = 'flex-auto menu:flex-none';
-
-/** Between 901px and 1420px the row of buttons has no room for icons. */
-const ACTION_ICON = 'menu:max-[1420px]:hidden';
-
-const withIcon = (Icon: LucideIcon, text: string, className = '') => (
-  <span className="flex items-center gap-2">
-    <Icon size={20} strokeWidth={1.7} className={`shrink-0 ${className}`} />
-    {text}
-  </span>
-);
-
 type Props = {
   activeSort: { sortField: string; sortOrder: string };
   dateFrom: string;
@@ -65,8 +48,6 @@ type Props = {
   setDateTo: (v: string) => void;
   factory: string;
   setFactory: (v: string) => void;
-  usage: boolean;
-  setUsage: (v: boolean) => void;
   unitWeight: boolean;
   setUnitWeight: (v: boolean) => void;
   weight: boolean;
@@ -87,8 +68,6 @@ const Search = ({
   setDateTo,
   factory,
   setFactory,
-  usage,
-  setUsage,
   unitWeight,
   setUnitWeight,
   weight,
@@ -107,6 +86,7 @@ const Search = ({
   const [loadingExcel, setLoadingExcel] = useState(false);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const dispatch = useAppDispatch();
+  const lastSearch = useRef(0);
   const { t } = useTranslation();
 
   const formik = useFormik({
@@ -115,45 +95,50 @@ const Search = ({
       dateTo,
       factory,
       dockey,
-      usage,
       unitWeight,
       weight,
       departure,
     },
     onSubmit: async (data) => {
+      const search = ++lastSearch.current;
       dispatch(resetDataCat1AndCat4());
+      // The rows of the previous search must not be sent while (or if) this one fails to load.
+      dispatch(clearCMSRows('autoSendCMSCat1AndCat4'));
+      setLoadingFetch(true);
       setDateFrom(data.dateFrom);
       setDateTo(data.dateTo);
       setFactory(data.factory);
       setDockey(data.dockey);
-      setUsage(data.usage);
       setUnitWeight(data.unitWeight);
       setWeight(data.weight);
       setDeparture(data.departure);
-      await dispatch(
-        getDataCat1AndCat4({
-          dateFrom: data.dateFrom,
-          dateTo: data.dateTo,
-          factory: data.factory,
-          usage: data.usage,
-          unitWeight: data.unitWeight,
-          weight: data.weight,
-          departure: data.departure,
-          page: 1,
-          sortField: activeSort.sortField,
-          sortOrder: activeSort.sortOrder,
-        }),
-      );
-      setLoadingFetch(true);
-      await dispatch(
-        fetchDataAutoSendCMSCat1AndCat4({
-          dateFrom: data.dateFrom,
-          dateTo: data.dateTo,
-          factory: data.factory,
-          dockey: data.dockey,
-        }),
-      );
-      setLoadingFetch(false);
+      try {
+        await dispatch(
+          getDataCat1AndCat4({
+            dateFrom: data.dateFrom,
+            dateTo: data.dateTo,
+            factory: data.factory,
+            unitWeight: data.unitWeight,
+            weight: data.weight,
+            departure: data.departure,
+            page: 1,
+            sortField: activeSort.sortField,
+            sortOrder: activeSort.sortOrder,
+          }),
+        );
+        // A newer search has started: it reads its own rows.
+        if (search !== lastSearch.current) return;
+        await dispatch(
+          fetchDataAutoSendCMSCat1AndCat4({
+            dateFrom: data.dateFrom,
+            dateTo: data.dateTo,
+            factory: data.factory,
+            dockey: data.dockey,
+          }),
+        );
+      } finally {
+        if (search === lastSearch.current) setLoadingFetch(false);
+      }
     },
   });
 
@@ -165,7 +150,6 @@ const Search = ({
         dateFrom: formik.values.dateFrom,
         dateTo: formik.values.dateTo,
         factory: formik.values.factory,
-        usage: formik.values.usage,
         unitWeight: formik.values.unitWeight,
         weight: formik.values.weight,
         departure: formik.values.departure,
@@ -196,153 +180,92 @@ const Search = ({
 
   const onSendToCMS = async () => {
     setLoadingCMS(true);
-    const response = await cmsApi.createCMS(autoSendCMSCat1AndCat4);
-    if (response.std_data.execution.code === '0') {
-      const result = await dispatch(
-        createLogCat1AndCat4(autoSendCMSCat1AndCat4),
-      );
-      Toast.fire({
-        ...logResultToastOptions(result),
-        ...CMS_TOAST_BASE,
-      });
-    } else {
+    try {
+      const response = await cmsApi.createCMS(autoSendCMSCat1AndCat4);
+      if (response.std_data.execution.code === '0') {
+        const result = await dispatch(
+          createLogCat1AndCat4(autoSendCMSCat1AndCat4),
+        );
+        Toast.fire({
+          ...logResultToastOptions(result),
+          ...CMS_TOAST_BASE,
+        });
+      } else {
+        Toast.fire({
+          title: i18n.t('common.send_cms_failed'),
+          icon: 'error',
+          ...CMS_TOAST_BASE,
+        });
+      }
+    } catch (error) {
       Toast.fire({
         title: i18n.t('common.send_cms_failed'),
+        text: getErrorMessage(error),
         icon: 'error',
         ...CMS_TOAST_BASE,
       });
+    } finally {
+      setLoadingCMS(false);
     }
-    setLoadingCMS(false);
   };
 
-  const cmsCount = autoSendCMSCat1AndCat4?.length ?? 0;
-
   return (
-    <form onSubmit={formik.handleSubmit} className="relative shrink-0">
-      <div className="flex flex-wrap items-end gap-3 px-4 pt-4 menu:px-6 menu:pt-[18px]">
-        <div className={FIELD}>
-          <Input
-            label={t('main.date_from')}
-            type="date"
-            name="dateFrom"
-            value={formik.values.dateFrom}
-            onChange={formik.handleChange}
-          />
+    <SearchForm
+      onSubmit={formik.handleSubmit}
+      actions={
+        <div className="flex flex-auto flex-wrap items-center justify-between gap-x-2 gap-y-3">
+          <div className="-ml-2.5 flex flex-wrap gap-0.5">
+            <Checkbox
+              title={t('cat1andcat4.unit_weight')}
+              id="unitweight"
+              name="unitWeight"
+              checked={formik.values.unitWeight}
+              onChange={formik.handleChange}
+            />
+            <Checkbox
+              title={t('cat1andcat4.weight')}
+              id="weight"
+              name="weight"
+              checked={formik.values.weight}
+              onChange={formik.handleChange}
+            />
+            <Checkbox
+              title={t('cat1andcat4.departure')}
+              id="departure"
+              name="departure"
+              checked={formik.values.departure}
+              onChange={formik.handleChange}
+            />
+          </div>
+          <div className="flex flex-auto flex-wrap gap-2 menu:flex-none">
+            <CmsActions
+              cmsCount={autoSendCMSCat1AndCat4?.length ?? 0}
+              loadingFetch={loadingFetch}
+              loadingCMS={loadingCMS}
+              loadingExcel={loadingExcel}
+              loadingPreview={loadingPreview}
+              onSendToCMS={onSendToCMS}
+              onExportExcel={onExportExcel}
+              onPreviewPayload={onPreviewPayload}
+            />
+          </div>
         </div>
-        <div className={FIELD}>
-          <Input
-            label={t('main.date_to')}
-            type="date"
-            name="dateTo"
-            value={formik.values.dateTo}
-            onChange={formik.handleChange}
-          />
-        </div>
-        <div className={FIELD}>
-          <Select
-            label={t('main.factory')}
-            name="factory"
-            value={formik.values.factory}
-            onChange={formik.handleChange}
-            isShowAllSelect={true}
-            showAllSelect={true}
-            options={FACTORIES}
-          />
-        </div>
-        <div className={FIELD}>
-          <Select
-            label={t('cat1andcat4.dockey')}
-            name="dockey"
-            value={formik.values.dockey}
-            onChange={formik.handleChange}
-            options={DOCKEY_OPTIONS}
-          />
-        </div>
-        <Button
-          label={withIcon(SearchIcon, t('main.search'))}
-          type="submit"
-          variant="search"
-          className="flex-[1_1_100%] menu:flex-none"
+      }
+    >
+      <DateFactoryFields
+        values={formik.values}
+        onChange={formik.handleChange}
+      />
+      <div className={FILTER_FIELD}>
+        <Select
+          label={t('cat1andcat4.dockey')}
+          name="dockey"
+          value={formik.values.dockey}
+          onChange={formik.handleChange}
+          options={DOCKEY_OPTIONS}
         />
       </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 px-4 pt-3.5 pb-4 menu:px-6 menu:py-4">
-        <div className="-ml-2.5 flex flex-wrap gap-0.5">
-          <Checkbox
-            title={t('cat1andcat4.qty_usage')}
-            id="usage"
-            name="usage"
-            checked={formik.values.usage}
-            onChange={formik.handleChange}
-          />
-          <Checkbox
-            title={t('cat1andcat4.unit_weight')}
-            id="unitweight"
-            name="unitWeight"
-            checked={formik.values.unitWeight}
-            onChange={formik.handleChange}
-          />
-          <Checkbox
-            title={t('cat1andcat4.weight')}
-            id="weight"
-            name="weight"
-            checked={formik.values.weight}
-            onChange={formik.handleChange}
-          />
-          <Checkbox
-            title={t('cat1andcat4.departure')}
-            id="departure"
-            name="departure"
-            checked={formik.values.departure}
-            onChange={formik.handleChange}
-          />
-        </div>
-
-        <div className="flex flex-auto flex-wrap gap-2 menu:flex-none">
-          <Button
-            label={withIcon(
-              Eye,
-              loadingPreview
-                ? t('common.loading')
-                : t('common.preview_payload'),
-              `text-emerald-200 ${ACTION_ICON}`,
-            )}
-            type="button"
-            onClick={onPreviewPayload}
-            variant="secondary"
-            className={ACTION}
-            disabled={loadingPreview}
-          />
-          <Button
-            label={
-              loadingExcel ? t('common.loading') : t('main.export_excel_file')
-            }
-            type="button"
-            onClick={onExportExcel}
-            variant="excel"
-            className={`${ACTION} menu:max-[1420px]:[&>img]:hidden`}
-            imgSrc={ExcelIcon}
-            disabled={loadingExcel}
-          />
-          <Button
-            label={withIcon(
-              CloudUpload,
-              loadingFetch
-                ? t('common.loading_erp')
-                : loadingCMS
-                  ? t('common.loading')
-                  : `${t('main.send_to_CMS')} (${cmsCount})`,
-              ACTION_ICON,
-            )}
-            type="button"
-            onClick={onSendToCMS}
-            variant="cms"
-            className={ACTION}
-            disabled={loadingCMS || loadingFetch || cmsCount === 0}
-          />
-        </div>
-      </div>
-    </form>
+    </SearchForm>
   );
 };
 

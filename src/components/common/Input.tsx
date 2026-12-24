@@ -468,7 +468,9 @@ const DateInput = (props: InputProps) => {
         onClick={openPicker}
         className={triggerClass}
       >
-        <span className={value ? 'text-white' : 'text-white/40'}>
+        <span
+          className={value ? 'text-white' : 'text-white/40 lake:text-white/60'}
+        >
           {value ? formatDisplay(value) : placeholder}
         </span>
         <svg
@@ -521,7 +523,7 @@ const Input = (props: InputProps) => {
         <label
           htmlFor={name}
           className={`text-xs font-semibold uppercase tracking-[0.12em]
-            ${hasError ? 'text-red-400' : 'text-white'} ${classNameLabel ?? ''}`}
+            ${hasError ? 'text-red-400' : 'text-white'} ${classNameLabel ?? ''} ${LAKE_LABEL}`}
         >
           {label}
         </label>
@@ -543,11 +545,11 @@ const Input = (props: InputProps) => {
           ${
             hasError
               ? 'border-red-400/40 focus:border-red-400/70 focus:ring-2 focus:ring-red-400/20'
-              : 'border-white/[0.10] focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/15'
+              : 'border-white/[0.10] focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/15 lake:border-white/16 lake:not-focus:hover:border-white/30'
           }
           ${readonly ? 'cursor-default opacity-60 focus:border-white/[0.10] focus:ring-0' : ''}
           ${disabled ? 'cursor-not-allowed opacity-40' : ''}
-          ${customClassNameInput ?? ''}`}
+          ${LAKE_FIELD} lake:placeholder:font-medium lake:placeholder:text-white/60 ${customClassNameInput ?? ''}`}
       />
 
       <ErrorMsg text={helperText} />

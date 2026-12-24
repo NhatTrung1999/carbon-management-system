@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Search from '../../../components/Category/CategorySix/Search';
 import Table from '../../../components/Category/CategorySix/Table';
+import TableFrame from '../../../components/common/TableFrame';
 import { getCat6Header } from '../../../types/cat6';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { getDataCat6, resetDataCat6 } from '../../../features/categorySlice';
@@ -107,21 +108,19 @@ const Cat6 = () => {
   ]);
 
   return (
-    <div className="flex min-h-full min-w-0 flex-col xl:h-full xl:min-h-0">
-      <div className="shrink-0 min-w-0 overflow-x-auto">
-        <Search
-          dateFrom={dateFrom}
-          setDateFrom={setDateFrom}
-          dateTo={dateTo}
-          setDateTo={setDateTo}
-          factory={factory}
-          setFactory={setFactory}
-          onSearch={handleSearch}
-          checkedDormShuttle={checkedDormShuttle}
-          setCheckedDormShuttle={setCheckedDormShuttle}
-        />
-      </div>
-      <div className="mt-4 flex min-h-[320px] min-w-0 flex-col overflow-hidden xl:min-h-0 xl:flex-1">
+    <>
+      <Search
+        dateFrom={dateFrom}
+        setDateFrom={setDateFrom}
+        dateTo={dateTo}
+        setDateTo={setDateTo}
+        factory={factory}
+        setFactory={setFactory}
+        onSearch={handleSearch}
+        checkedDormShuttle={checkedDormShuttle}
+        setCheckedDormShuttle={setCheckedDormShuttle}
+      />
+      <TableFrame>
         <Table
           header={header}
           activeSort={activeSort}
@@ -130,8 +129,8 @@ const Cat6 = () => {
           tableRef={tableRef}
           onScroll={onScroll}
         />
-      </div>
-    </div>
+      </TableFrame>
+    </>
   );
 };
 

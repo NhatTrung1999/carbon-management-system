@@ -4,6 +4,7 @@ import { FaTrash } from 'react-icons/fa';
 import MasterDataTab from '../../../components/Category/MasterDataTab';
 import ModalStyleAutoFill from '../../../components/Category/CategoryOneAndCategoryFour/StyleAutoFill/ModalStyleAutoFill';
 import { Td } from '../../../components/common/Table';
+import { ActionBtn, Spinner } from '../../../components/common/TableControls';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import {
   deleteStyleAutoFill,
@@ -16,6 +17,19 @@ import {
 import ConfirmDialog from '../../../utils/ConfirmDialog';
 import { formatDate } from '../../../utils/formatDate';
 import { toastResult } from '../../../utils/toastResult';
+
+const SEARCH_FIELDS = [
+  {
+    state: 'PrefixOfMatCode',
+    name: 'cat1andcat4.prefix_mat_code',
+    placeholder: 'cat1andcat4.enter_prefix_mat_code',
+  },
+  {
+    state: 'Style',
+    name: 'cat1andcat4.style',
+    placeholder: 'cat1andcat4.enter_style',
+  },
+];
 
 const StyleAutoFill = () => {
   const { t } = useTranslation();
@@ -45,6 +59,7 @@ const StyleAutoFill = () => {
       loading={loading}
       fetch={(sort) => dispatch(getStyleAutoFill(sort))}
       ImportModal={ModalStyleAutoFill}
+      searchFields={SEARCH_FIELDS}
       renderRow={(item) => (
         <>
           <Td>{item.No}</Td>
@@ -55,18 +70,18 @@ const StyleAutoFill = () => {
           <Td>{item.UpdatedBy}</Td>
           <Td>{formatDate(item.UpdatedAt)}</Td>
           <Td>
-            <button
-              onClick={() => setDeleteTarget(item)}
-              className="text-red-500 hover:text-red-700"
+            <ActionBtn
               title={t('common.delete')}
+              tone="red"
+              onClick={() => setDeleteTarget(item)}
               disabled={deletingId === item.Id}
             >
               {deletingId === item.Id ? (
-                <span className="animate-spin inline-block w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full" />
+                <Spinner className="border-red-400" />
               ) : (
-                <FaTrash size={18} color="#316fb5" />
+                <FaTrash size={13} />
               )}
-            </button>
+            </ActionBtn>
           </Td>
         </>
       )}

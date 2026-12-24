@@ -1,11 +1,12 @@
 // App-wide constants (no JSX, so this module stays Fast Refresh friendly).
 
+/** `code` is the standard language code, `mark` the short sign in the header menu. */
 export const LANGUAGES = [
-  { name: 'English', value: 'en' },
-  { name: 'Tiếng Việt', value: 'vn' },
-  { name: '繁體中文', value: 'tw' },
-  { name: 'မြန်မာ', value: 'mm' },
-  { name: 'Bahasa Indonesia', value: 'id' },
+  { name: 'English', value: 'en', code: 'en', mark: 'En' },
+  { name: 'Tiếng Việt', value: 'vn', code: 'vi', mark: 'Vi' },
+  { name: '繁體中文', value: 'tw', code: 'zh-Hant', mark: '繁' },
+  { name: 'မြန်မာ', value: 'mm', code: 'my', mark: 'မ' },
+  { name: 'Bahasa Indonesia', value: 'id', code: 'id', mark: 'Id' },
 ];
 
 export const FACTORIES: { name: string; value: string }[] = [
@@ -27,14 +28,23 @@ export const BREADCRUMB = 'main.carbon_management_website';
 export const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
 
 /**
- * Search-form field grids: one full-width column on phones, then fixed-width
+ * Search-form field grid: one full-width column on phones, then fixed-width
  * columns packed from the left (wrapping when out of room) instead of stretching.
- * FILTER_GRID for date/select fields, FILTER_GRID_TEXT for free-text fields.
  */
 export const FILTER_GRID =
   'grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-[repeat(auto-fill,minmax(200px,220px))]';
-export const FILTER_GRID_TEXT =
-  'grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-[repeat(auto-fill,minmax(220px,240px))]';
+
+/**
+ * A field of <SearchForm />. Small screens: two fields per row if a date fits,
+ * and buttons that fill their row. 146px fits a date, so that from 1280px on
+ * the five fields of CAT 9 & 12 and the Search button share one row.
+ */
+export const FILTER_FIELD =
+  'min-w-0 flex-[1_1_max(50%_-_6px,130px)] menu:max-w-[230px] menu:flex-[1_1_146px]';
+
+/** A button after them. Between 901px and 1420px there is no room for its icon. */
+export const ACTION_BUTTON =
+  'flex-auto menu:flex-none menu:max-[1420px]:[&>img]:hidden menu:max-[1420px]:[&>svg]:hidden';
 
 /**
  * New design: 1px more to scroll. The next rows load on scroll, which would never

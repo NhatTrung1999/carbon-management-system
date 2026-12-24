@@ -80,12 +80,7 @@ export const categorySlice = createSlice({
     resetDataCustomExport: (state) => resetPagedList(state.customExport),
   },
   extraReducers: (builder) => {
-    addPagedListCases(
-      builder,
-      getDataCat9AndCat12,
-      (s) => s.cat9andcat12,
-      (item) => item.Invoice_Number,
-    );
+    addPagedListCases(builder, getDataCat9AndCat12, (s) => s.cat9andcat12);
     addPagedListCases(builder, getDataCat5, (s) => s.cat5);
     addPagedListCases(builder, getDataCat7, (s) => s.cat7);
     addPagedListCases(builder, getDataCat6, (s) => s.cat6);

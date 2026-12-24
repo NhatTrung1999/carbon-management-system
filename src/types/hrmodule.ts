@@ -1,4 +1,6 @@
-export const HEADER = [
+import type { TableHeaderProps } from './table';
+
+export const HEADER: TableHeaderProps[] = [
   {
     name: 'dataHRCollecMod.id',
     state: 'ID',
@@ -53,6 +55,7 @@ export const HEADER = [
     name: 'dataHRCollecMod.number_of_working_days',
     state: 'NumberOfWorkingDays',
     sort: true,
+    align: 'right',
   },
   {
     name: 'dataHRCollecMod.action',

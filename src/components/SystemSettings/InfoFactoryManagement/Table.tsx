@@ -1,3 +1,4 @@
+import { useAppSelector } from '../../../app/hooks';
 import CommonTable, { Td } from '../../common/Table';
 import type { TableHeaderProps, SortState } from '../../../types/table';
 import type { InfoFactoryData } from '../../../types/infofactorymanagement';
@@ -22,6 +23,8 @@ const Table = ({
   setActiveRow,
   setItem,
 }: Props) => {
+  const { loading } = useAppSelector((state) => state.infofactory);
+
   const handleRowClick = (item: InfoFactoryData) => {
     setActiveRow?.(item.ID === activeRow ? null : item.ID);
     setItem?.(item);
@@ -31,16 +34,14 @@ const Table = ({
     <CommonTable
       header={header}
       data={data}
-      loading={false}
+      loading={loading}
       activeSort={activeSort}
       onSortChange={setActiveSort}
       headerClassName="bg-[#636e61]/90 backdrop-blur-md"
       onRowClick={handleRowClick}
       rowClassName={(item) =>
         `${setActiveRow ? 'cursor-pointer' : ''} ${
-          activeRow === item.ID
-            ? 'bg-emerald-400/10 ring-1 ring-inset ring-emerald-400/20'
-            : 'hover:bg-white/[0.04]'
+          activeRow === item.ID ? 'bg-emerald-300/16' : 'hover:bg-emerald-300/8'
         }`
       }
       renderRow={(item) => (

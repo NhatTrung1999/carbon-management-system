@@ -1,4 +1,9 @@
-import { createSlice } from '@reduxjs/toolkit';
+import {
+  createSlice,
+  type ActionReducerMapBuilder,
+  type AsyncThunk,
+  type PayloadAction,
+} from '@reduxjs/toolkit';
 import autosendcmsApi, {
   type CMSQuery,
   type CMSQueryCat9AndCat12,
@@ -16,13 +21,18 @@ import { addLoadingMatchers, createApiThunk } from './helpers';
 export type CMSRecord = Record<string, unknown>;
 
 // Data prefetched for the "Send to CMS" button of each category.
-interface AutoSendCMSState {
+interface CMSLists {
   autoSendCMSCat1AndCat4: ILogCat1AndCat4Payload[];
   autoSendCMSCat5: ILogCat5Payload[];
   autoSendCMSCat6: CMSRecord[];
   autoSendCMSCat6Accommodation: CMSRecord[];
   autoSendCMSCat7: ILogCat7Payload[];
   autoSendCMSCat9AndCat12: ILogCat9AndCat12Payload[];
+}
+
+interface AutoSendCMSState extends CMSLists {
+  /** Newest request of each list; replies to older requests are ignored. */
+  requestIds: Partial<Record<keyof CMSLists, string>>;
   loading: boolean;
   error: string | null;
 }
@@ -34,6 +44,7 @@ const initialState: AutoSendCMSState = {
   autoSendCMSCat6Accommodation: [],
   autoSendCMSCat7: [],
   autoSendCMSCat9AndCat12: [],
+  requestIds: {},
   loading: false,
   error: null,
 };
@@ -68,33 +79,61 @@ export const fetchDataAutoSendCMSCat9AndCat12 = createApiThunk<
   CMSQueryCat9AndCat12
 >('autosendcms/cat9-and-cat12', autosendcmsApi.getCat9AndCat12);
 
+/** Empties a list, so its button has nothing to send until new rows arrive. */
+const emptyList = (
+  state: AutoSendCMSState,
+  list: keyof CMSLists,
+  requestId?: string,
+) => {
+  state[list] = [];
+  state.requestIds[list] = requestId;
+};
+
+/**
+ * Wires a thunk to its list. The old rows go as soon as a new request starts, and only the newest
+ * request fills the list, so a failed or late reply never leaves the rows of another search to send.
+ */
+const addCMSListCases = <K extends keyof CMSLists, Q>(
+  builder: ActionReducerMapBuilder<AutoSendCMSState>,
+  thunk: AsyncThunk<CMSLists[K], Q, { rejectValue: string }>,
+  list: K,
+) => {
+  builder
+    .addCase(thunk.pending, (state, action) =>
+      emptyList(state, list, action.meta.requestId),
+    )
+    .addCase(thunk.fulfilled, (state, action) => {
+      if (state.requestIds[list] !== action.meta.requestId) return;
+      (state as CMSLists)[list] = action.payload;
+    });
+};
+
 const autosendcmsSlice = createSlice({
   name: 'autosendcms',
   initialState,
-  reducers: {},
+  reducers: {
+    clearCMSRows: (state, action: PayloadAction<keyof CMSLists>) =>
+      emptyList(state, action.payload),
+  },
   extraReducers: (builder) => {
-    builder
-      .addCase(fetchDataAutoSendCMSCat1AndCat4.fulfilled, (state, action) => {
-        state.autoSendCMSCat1AndCat4 = action.payload;
-      })
-      .addCase(fetchDataAutoSendCMSCat5.fulfilled, (state, action) => {
-        state.autoSendCMSCat5 = action.payload;
-      })
-      .addCase(fetchDataAutoSendCMSCat6.fulfilled, (state, action) => {
-        state.autoSendCMSCat6 = action.payload;
-      })
-      .addCase(
-        fetchDataAutoSendCMSCat6Accommodation.fulfilled,
-        (state, action) => {
-          state.autoSendCMSCat6Accommodation = action.payload;
-        },
-      )
-      .addCase(fetchDataAutoSendCMSCat7.fulfilled, (state, action) => {
-        state.autoSendCMSCat7 = action.payload;
-      })
-      .addCase(fetchDataAutoSendCMSCat9AndCat12.fulfilled, (state, action) => {
-        state.autoSendCMSCat9AndCat12 = action.payload;
-      });
+    addCMSListCases(
+      builder,
+      fetchDataAutoSendCMSCat1AndCat4,
+      'autoSendCMSCat1AndCat4',
+    );
+    addCMSListCases(builder, fetchDataAutoSendCMSCat5, 'autoSendCMSCat5');
+    addCMSListCases(builder, fetchDataAutoSendCMSCat6, 'autoSendCMSCat6');
+    addCMSListCases(
+      builder,
+      fetchDataAutoSendCMSCat6Accommodation,
+      'autoSendCMSCat6Accommodation',
+    );
+    addCMSListCases(builder, fetchDataAutoSendCMSCat7, 'autoSendCMSCat7');
+    addCMSListCases(
+      builder,
+      fetchDataAutoSendCMSCat9AndCat12,
+      'autoSendCMSCat9AndCat12',
+    );
 
     addLoadingMatchers(
       builder,
@@ -107,5 +146,7 @@ const autosendcmsSlice = createSlice({
     );
   },
 });
+
+export const { clearCMSRows } = autosendcmsSlice.actions;
 
 export default autosendcmsSlice.reducer;

@@ -29,8 +29,6 @@ await Promise.all([
     publicDir: false,
     logLevel: 'warn',
     plugins: [react(), tailwindcss()],
-    // The same package's own minified build: less than half the size of the default one.
-    resolve: { alias: { 'lottie-web/build/player/lottie_light': 'lottie-web/build/player/lottie_light.min.js' } },
     define: { 'process.env.NODE_ENV': '"production"' },
     build: {
       outDir: dist,

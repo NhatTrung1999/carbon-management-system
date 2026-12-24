@@ -2,8 +2,8 @@ import type { RefObject, UIEventHandler } from 'react';
 import { useAppSelector } from '../../../app/hooks';
 import type { ICat6Data } from '../../../types/cat6';
 import type { TableHeaderProps, SortState } from '../../../types/table';
-import { formatDate } from '../../../utils/formatDate';
-import CommonTable from '../../common/Table';
+import DataTable from '../../common/DataTable';
+import { SCROLL_ROOM } from '../../../utils/constants';
 
 type Props = {
   header: TableHeaderProps[];
@@ -14,16 +14,6 @@ type Props = {
   onScroll: UIEventHandler<HTMLDivElement>;
 };
 
-type Cat6Row = ICat6Data & Record<string, string | number | undefined>;
-
-const DATE_FIELDS = new Set(['Application_Day', 'Start_Time', 'End_Time']);
-
-const getCellValue = (row: Cat6Row, state: string): string => {
-  const value = row[state];
-  if (DATE_FIELDS.has(state)) return formatDate(value as string);
-  return value !== undefined && value !== null ? String(value) : '—';
-};
-
 const Table = ({
   header,
   activeSort,
@@ -32,34 +22,19 @@ const Table = ({
   tableRef,
   onScroll,
 }: Props) => {
-  const { loading } = useAppSelector((state) => state.category.cat6);
-
-  const columns = header.flatMap((h) =>
-    h.children?.length ? h.children : [h],
-  );
+  const { loading, hasMore } = useAppSelector((state) => state.category.cat6);
 
   return (
-    <CommonTable
+    <DataTable
       header={header}
       data={data}
       loading={loading}
-      renderRow={(item) => (
-        <>
-          {columns.map((col) => (
-            <td
-              key={col.state}
-              className="whitespace-nowrap px-4 py-3 text-xs sm:text-sm text-white/90"
-            >
-              {getCellValue(item as Cat6Row, col.state)}
-            </td>
-          ))}
-        </>
-      )}
       activeSort={activeSort}
       onSortChange={setActiveSort}
       tableRef={tableRef}
       onScroll={onScroll}
-      headerClassName="bg-[#636e61] backdrop-blur-md"
+      dateFields={['Application_Day', 'Start_Time', 'End_Time']}
+      className={hasMore && data.length > 0 ? SCROLL_ROOM : undefined}
     />
   );
 };

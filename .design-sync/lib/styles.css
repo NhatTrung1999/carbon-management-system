@@ -38,7 +38,7 @@
 
 /* The app draws its pages on a dark, full-screen photo (src/layouts/MainLayout.tsx) and
    every component is translucent white, so nothing is legible without a dark ground.
-   This is the app's own solid dark, from src/components/common/Loading.tsx. The app
+   This is the app's own solid dark, from src/pages/Home.tsx. The app
    scrolls inside panels and locks the page; a design has to be able to scroll. */
 html body {
   background-color: #081c1b;

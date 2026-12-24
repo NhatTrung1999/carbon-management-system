@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Search from '../../../components/Category/CategoryOneAndCategoryFour/Search';
 import Table from '../../../components/Category/CategoryOneAndCategoryFour/Table';
+import TableFrame from '../../../components/common/TableFrame';
 import { HEADER } from '../../../types/cat1andcat4';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import {
@@ -19,7 +20,6 @@ const Cat1AndCat4 = () => {
   const [factory, setFactory] = useState<string>(DEFAULT_FACTORY);
   const [dockey, setDockey] = useState<string>('4.1');
 
-  const [usage, setUsage] = useState<boolean>(false);
   const [unitWeight, setUnitWeight] = useState<boolean>(false);
   const [weight, setWeight] = useState<boolean>(false);
   const [departure, setDeparture] = useState<boolean>(false);
@@ -45,7 +45,6 @@ const Cat1AndCat4 = () => {
           dateFrom,
           dateTo,
           factory,
-          usage,
           unitWeight,
           weight,
           departure,
@@ -78,8 +77,6 @@ const Cat1AndCat4 = () => {
         setFactory={setFactory}
         dockey={dockey}
         setDockey={setDockey}
-        usage={usage}
-        setUsage={setUsage}
         unitWeight={unitWeight}
         setUnitWeight={setUnitWeight}
         weight={weight}
@@ -89,14 +86,16 @@ const Cat1AndCat4 = () => {
         loadingFetch={loadingFetch}
         setLoadingFetch={setLoadingFetch}
       />
-      <Table
-        header={HEADER}
-        activeSort={activeSort}
-        setActiveSort={setActiveSort}
-        data={cat1andcat4}
-        tableRef={tableRef}
-        onScroll={onScroll}
-      />
+      <TableFrame>
+        <Table
+          header={HEADER}
+          activeSort={activeSort}
+          setActiveSort={setActiveSort}
+          data={cat1andcat4}
+          tableRef={tableRef}
+          onScroll={onScroll}
+        />
+      </TableFrame>
     </>
   );
 };

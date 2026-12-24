@@ -5,7 +5,6 @@ import type { ListQuery, SortQuery } from '../../types/query';
 export type Cat9AndCat12Query = ListQuery & { ry: string };
 export type Cat6Query = ListQuery & { checkedDormShuttle: boolean };
 export type Cat1AndCat4Query = ListQuery & {
-  usage: boolean;
   unitWeight: boolean;
   weight: boolean;
   departure: boolean;

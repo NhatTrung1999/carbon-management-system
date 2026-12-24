@@ -45,20 +45,18 @@ const CustomExport = () => {
   });
 
   return (
-    <div className="flex min-h-full min-w-0 flex-col xl:h-full xl:min-h-0">
-      <div className="shrink-0 min-w-0 overflow-x-auto">
-        <Search
-          field={field}
-          activeSort={activeSort}
-          dateFrom={dateFrom}
-          setDateFrom={setDateFrom}
-          dateTo={dateTo}
-          setDateTo={setDateTo}
-          factory={factory}
-          setFactory={setFactory}
-        />
-      </div>
-      <div className="mt-4 flex min-h-[320px] min-w-0 flex-col overflow-hidden xl:min-h-0 xl:flex-1">
+    <div className="flex min-h-full min-w-0 flex-col menu:h-full menu:min-h-0">
+      <Search
+        field={field}
+        activeSort={activeSort}
+        dateFrom={dateFrom}
+        setDateFrom={setDateFrom}
+        dateTo={dateTo}
+        setDateTo={setDateTo}
+        factory={factory}
+        setFactory={setFactory}
+      />
+      <div className="flex min-h-[320px] min-w-0 flex-col menu:min-h-[240px] menu:flex-1">
         <Table
           header={HEADER_CUSTOM_EXPORT}
           activeSort={activeSort}

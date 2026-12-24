@@ -5,6 +5,7 @@ import { getDataCat7, resetDataCat7 } from '../../../features/categorySlice';
 import { generateFileExcel, previewPayload } from '../../../features/fileSlice';
 import { fetchDataAutoSendCMSCat7 } from '../../../features/autosendcmsSlice';
 import { createLogCat7 } from '../../../features/logcatSlice';
+import { getErrorMessage } from '../../../features/helpers';
 import cmsApi from '../../../api/cms';
 import { Toast } from '../../../utils/Toast';
 import CategorySearchForm from '../CategorySearchForm';
@@ -115,21 +116,31 @@ const Search = ({
 
   const onSendToCMS = async () => {
     setLoadingCMS(true);
-    const response = await cmsApi.createCMS(autoSendCMSCat7);
-    if (response.std_data.execution.code === '0') {
-      const result = await dispatch(createLogCat7(autoSendCMSCat7));
-      Toast.fire({
-        ...logResultToastOptions(result),
-        ...CMS_TOAST_BASE,
-      });
-    } else {
+    try {
+      const response = await cmsApi.createCMS(autoSendCMSCat7);
+      if (response.std_data.execution.code === '0') {
+        const result = await dispatch(createLogCat7(autoSendCMSCat7));
+        Toast.fire({
+          ...logResultToastOptions(result),
+          ...CMS_TOAST_BASE,
+        });
+      } else {
+        Toast.fire({
+          title: i18n.t('common.send_cms_failed'),
+          icon: 'error',
+          ...CMS_TOAST_BASE,
+        });
+      }
+    } catch (error) {
       Toast.fire({
         title: i18n.t('common.send_cms_failed'),
+        text: getErrorMessage(error),
         icon: 'error',
         ...CMS_TOAST_BASE,
       });
+    } finally {
+      setLoadingCMS(false);
     }
-    setLoadingCMS(false);
   };
 
   return (

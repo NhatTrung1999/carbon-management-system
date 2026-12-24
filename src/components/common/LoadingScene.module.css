@@ -1,0 +1,567 @@
+/*
+ * Movements and colours of <LoadingScene />, copied from the design. One day takes
+ * 11 seconds: the sun comes up, stays for a while and goes down again.
+ */
+
+/* ── Sky and lake ── */
+
+.sky {
+  background: linear-gradient(
+    180deg,
+    #051d1c,
+    #0a2f2d 46%,
+    #164840 82%,
+    #235a4c
+  );
+}
+
+.skyByDay {
+  background: linear-gradient(
+    180deg,
+    #0e4644,
+    #1f665d 38%,
+    #4d8a72 68%,
+    #a9a878 90%,
+    #d9b77f
+  );
+}
+
+.skyGlow {
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(255, 190, 112, 0.8) 0%,
+    rgba(255, 190, 112, 0.766) 8%,
+    rgba(255, 190, 112, 0.672) 17%,
+    rgba(255, 190, 112, 0.541) 25%,
+    rgba(255, 190, 112, 0.399) 33%,
+    rgba(255, 190, 112, 0.269) 42%,
+    rgba(255, 190, 112, 0.165) 50%,
+    rgba(255, 190, 112, 0.092) 58%,
+    rgba(255, 190, 112, 0.045) 67%,
+    rgba(255, 190, 112, 0.02) 75%,
+    rgba(255, 190, 112, 0.007) 83%,
+    rgba(255, 190, 112, 0.002) 92%,
+    rgba(255, 190, 112, 0) 100%
+  );
+}
+
+.lake {
+  background: linear-gradient(
+    180deg,
+    #1c4c42,
+    #10372f 24%,
+    #0a2825 52%,
+    #071c1a
+  );
+}
+
+.lakeByDay {
+  background: linear-gradient(
+    180deg,
+    #5d8f76,
+    #2f7364 22%,
+    #17544b 52%,
+    #0d3833
+  );
+}
+
+.lakeGlow {
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(255, 186, 106, 0.62) 0%,
+    rgba(255, 186, 106, 0.594) 8%,
+    rgba(255, 186, 106, 0.521) 17%,
+    rgba(255, 186, 106, 0.419) 25%,
+    rgba(255, 186, 106, 0.309) 33%,
+    rgba(255, 186, 106, 0.208) 42%,
+    rgba(255, 186, 106, 0.128) 50%,
+    rgba(255, 186, 106, 0.071) 58%,
+    rgba(255, 186, 106, 0.035) 67%,
+    rgba(255, 186, 106, 0.015) 75%,
+    rgba(255, 186, 106, 0.005) 83%,
+    rgba(255, 186, 106, 0.001) 92%,
+    rgba(255, 186, 106, 0) 100%
+  );
+}
+
+.waterline {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 233, 194, 0) 18%,
+    rgba(255, 233, 194, 0.72) 50%,
+    rgba(255, 233, 194, 0) 82%
+  );
+}
+
+.reflection {
+  -webkit-mask-image: linear-gradient(
+    #000,
+    rgba(0, 0, 0, 0.42) 45%,
+    transparent 94%
+  );
+  mask-image: linear-gradient(#000, rgba(0, 0, 0, 0.42) 45%, transparent 94%);
+}
+
+/* ── The day ── */
+
+.sun {
+  animation: up 11s linear infinite -1.2s;
+}
+@keyframes up {
+  0%,
+  100% {
+    transform: translateY(90px);
+    animation-timing-function: cubic-bezier(0.33, 0.1, 0.35, 1);
+  }
+  58%,
+  70% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.9);
+  }
+}
+
+.warm {
+  will-change: opacity;
+  animation: warm 11s linear infinite -1.2s;
+}
+@keyframes warm {
+  0%,
+  100% {
+    opacity: 0.34;
+    animation-timing-function: ease-in-out;
+  }
+  54%,
+  70% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+.glintColumn {
+  animation: glint-column 11s linear infinite -1.2s;
+}
+@keyframes glint-column {
+  0%,
+  100% {
+    opacity: 0.18;
+    animation-timing-function: ease-in-out;
+  }
+  50%,
+  70% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+.stars {
+  opacity: 0;
+  animation: stars 11s linear infinite -1.2s;
+}
+@keyframes stars {
+  0%,
+  100% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  40%,
+  76% {
+    opacity: 0;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+.day {
+  will-change: opacity;
+  animation: day 11s linear infinite -1.2s;
+}
+@keyframes day {
+  0%,
+  100% {
+    opacity: 0;
+    animation-timing-function: ease-in-out;
+  }
+  58%,
+  70% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+/* Two shades around the sun: the small one goes first. */
+.shadeNear,
+.shadeFar {
+  opacity: 0;
+  will-change: opacity;
+}
+.shadeNear {
+  background: radial-gradient(
+    max(24vw, 210px) 40vh at 50% 60%,
+    rgba(2, 13, 16, 0) 8%,
+    rgba(2, 13, 16, 0.21) 49%,
+    rgba(2, 13, 16, 0.46) 100%
+  );
+  animation: shade-near 11s linear infinite -1.2s;
+}
+@keyframes shade-near {
+  0%,
+  100% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  34%,
+  80% {
+    opacity: 0;
+    animation-timing-function: ease-in-out;
+  }
+}
+.shadeFar {
+  background: radial-gradient(
+    max(62vw, 420px) 86vh at 50% 60%,
+    rgba(2, 13, 16, 0) 14%,
+    rgba(2, 13, 16, 0.23) 53%,
+    rgba(2, 13, 16, 0.52) 100%
+  );
+  animation: shade-far 11s linear infinite -1.2s;
+}
+@keyframes shade-far {
+  0%,
+  100% {
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+  12%,
+  94% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+  58%,
+  70% {
+    opacity: 0;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+/* ── Small movements ── */
+
+.twinkle {
+  animation: twinkle 4s ease-in-out infinite;
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.glint {
+  animation: glint 3.3s ease-in-out infinite;
+}
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translateX(-4px);
+  }
+  50% {
+    opacity: 0.28;
+    transform: translateX(9px);
+  }
+}
+
+.ripple {
+  animation: ripple 9s ease-in-out infinite alternate;
+}
+@keyframes ripple {
+  from {
+    transform: translateX(-46px);
+    opacity: 0.45;
+  }
+  to {
+    transform: translateX(46px);
+    opacity: 1;
+  }
+}
+
+.clouds {
+  will-change: transform;
+  animation: clouds 26s ease-in-out infinite alternate;
+}
+@keyframes clouds {
+  from {
+    transform: translateX(-34px);
+  }
+  to {
+    transform: translateX(34px);
+  }
+}
+
+.mist {
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(255, 224, 170, 0.42),
+    rgba(214, 220, 184, 0.26) 34%,
+    rgba(190, 214, 188, 0.08) 68%,
+    rgba(190, 214, 188, 0) 100%
+  );
+  will-change: transform, opacity;
+  animation: mist 13s ease-in-out infinite alternate;
+}
+@keyframes mist {
+  from {
+    transform: translateX(-3%);
+    opacity: 0.65;
+  }
+  to {
+    transform: translateX(3%);
+    opacity: 1;
+  }
+}
+
+.tree {
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: tree 6.5s ease-in-out infinite;
+}
+@keyframes tree {
+  0%,
+  100% {
+    transform: skewX(0.35deg);
+  }
+  28% {
+    transform: skewX(-2.3deg);
+  }
+  44% {
+    transform: skewX(-0.9deg);
+  }
+  60% {
+    transform: skewX(-1.8deg);
+  }
+}
+
+.frond {
+  animation: frond 6.5s ease-in-out infinite;
+}
+@keyframes frond {
+  0%,
+  100% {
+    transform: rotate(-0.8deg);
+  }
+  28% {
+    transform: rotate(3.4deg);
+  }
+  44% {
+    transform: rotate(1.5deg);
+  }
+  60% {
+    transform: rotate(2.9deg);
+  }
+}
+
+/* The strips of the reflection sway in three ways. */
+.strip {
+  will-change: transform;
+  animation: 3.4s ease-in-out infinite;
+}
+.strip:where(.sway0) {
+  animation-name: sway-0;
+}
+.strip:where(.sway1) {
+  animation-name: sway-1;
+}
+.strip:where(.sway2) {
+  animation-name: sway-2;
+}
+@keyframes sway-0 {
+  0%,
+  100% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+@keyframes sway-1 {
+  0%,
+  100% {
+    transform: translateX(5px);
+  }
+  50% {
+    transform: translateX(-4px);
+  }
+}
+@keyframes sway-2 {
+  0%,
+  100% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(7px);
+  }
+}
+
+.gust {
+  transform: translateX(20%);
+  will-change: transform, opacity;
+  animation: gust 10s linear infinite;
+}
+@keyframes gust {
+  0% {
+    transform: translateX(-1050px);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+/* ── Birds: they beat their wings, then glide ── */
+
+.flock {
+  transform: translateX(55%);
+  will-change: transform;
+  animation: flock 34s linear infinite -14s;
+}
+@keyframes flock {
+  from {
+    transform: translateX(-8%);
+  }
+  to {
+    transform: translateX(108%);
+  }
+}
+
+.rise {
+  animation: rise 11s ease-in-out infinite alternate;
+}
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+  }
+  to {
+    transform: translateY(-26px);
+  }
+}
+
+.bird {
+  animation: bird 4s linear infinite;
+}
+/* prettier-ignore */
+@keyframes bird {
+  0% { transform: translateY(0.00px); } 1.25% { transform: translateY(0.09px); } 2.5% { transform: translateY(0.05px); }
+  3.75% { transform: translateY(-0.39px); } 5% { transform: translateY(-0.99px); } 6.25% { transform: translateY(-1.42px); }
+  7.5% { transform: translateY(-1.49px); } 8.75% { transform: translateY(-1.30px); } 10% { transform: translateY(-0.84px); }
+  11.25% { transform: translateY(-0.03px); } 12.5% { transform: translateY(0.92px); } 13.75% { transform: translateY(1.48px); }
+  15% { transform: translateY(1.23px); } 16.25% { transform: translateY(0.36px); } 17.5% { transform: translateY(-0.56px); }
+  18.75% { transform: translateY(-1.16px); } 20% { transform: translateY(-1.44px); } 21.25% { transform: translateY(-1.50px); }
+  22.5% { transform: translateY(-1.36px); } 23.75% { transform: translateY(-0.96px); } 25% { transform: translateY(-0.22px); }
+  26.25% { transform: translateY(0.74px); } 27.5% { transform: translateY(1.43px); } 28.75% { transform: translateY(1.34px); }
+  30% { transform: translateY(0.55px); } 31.25% { transform: translateY(-0.39px); } 32.5% { transform: translateY(-1.07px); }
+  33.75% { transform: translateY(-1.40px); } 35% { transform: translateY(-1.50px); } 36.25% { transform: translateY(-1.40px); }
+  37.5% { transform: translateY(-1.07px); } 38.75% { transform: translateY(-0.39px); } 40% { transform: translateY(0.55px); }
+  41.25% { transform: translateY(1.34px); } 42.5% { transform: translateY(1.43px); } 43.75% { transform: translateY(0.74px); }
+  45% { transform: translateY(-0.22px); } 46.25% { transform: translateY(-0.96px); } 47.5% { transform: translateY(-1.36px); }
+  48.75% { transform: translateY(-1.50px); } 50% { transform: translateY(-1.44px); } 51.25% { transform: translateY(-1.16px); }
+  52.5% { transform: translateY(-0.56px); } 53.75% { transform: translateY(0.36px); } 55% { transform: translateY(1.23px); }
+  56.25% { transform: translateY(1.48px); } 57.5% { transform: translateY(0.92px); } 58.75% { transform: translateY(-0.03px); }
+  60% { transform: translateY(-0.84px); } 61.25% { transform: translateY(-1.26px); } 62.5% { transform: translateY(-1.28px); }
+  63.75% { transform: translateY(-1.03px); } 65% { transform: translateY(-0.64px); } 66.25% { transform: translateY(-0.23px); }
+  67.5% { transform: translateY(0.03px); } 68.75% { transform: translateY(0.05px); } 70%, 100% { transform: translateY(0.00px); }
+}
+
+.wing {
+  transform: rotate(-9deg);
+  transform-origin: 0 1.5px;
+  animation: wing 4s linear infinite;
+}
+/* prettier-ignore */
+@keyframes wing {
+  0% { transform: rotate(-9.0deg); } 1.25% { transform: rotate(-10.4deg); } 2.5% { transform: rotate(-9.0deg); }
+  3.75% { transform: rotate(-0.3deg); } 5% { transform: rotate(11.3deg); } 6.25% { transform: rotate(19.5deg); }
+  7.5% { transform: rotate(20.7deg); } 8.75% { transform: rotate(17.5deg); } 10% { transform: rotate(9.1deg); }
+  11.25% { transform: rotate(-5.4deg); } 12.5% { transform: rotate(-22.6deg); } 13.75% { transform: rotate(-32.7deg); }
+  15% { transform: rotate(-28.1deg); } 16.25% { transform: rotate(-12.4deg); } 17.5% { transform: rotate(4.0deg); }
+  18.75% { transform: rotate(14.9deg); } 20% { transform: rotate(19.9deg); } 21.25% { transform: rotate(20.9deg); }
+  22.5% { transform: rotate(18.5deg); } 23.75% { transform: rotate(11.3deg); } 25% { transform: rotate(-2.1deg); }
+  26.25% { transform: rotate(-19.3deg); } 27.5% { transform: rotate(-31.7deg); } 28.75% { transform: rotate(-30.2deg); }
+  30% { transform: rotate(-15.9deg); } 31.25% { transform: rotate(1.1deg); } 32.5% { transform: rotate(13.2deg); }
+  33.75% { transform: rotate(19.3deg); } 35% { transform: rotate(21.0deg); } 36.25% { transform: rotate(19.3deg); }
+  37.5% { transform: rotate(13.2deg); } 38.75% { transform: rotate(1.1deg); } 40% { transform: rotate(-15.9deg); }
+  41.25% { transform: rotate(-30.2deg); } 42.5% { transform: rotate(-31.7deg); } 43.75% { transform: rotate(-19.3deg); }
+  45% { transform: rotate(-2.1deg); } 46.25% { transform: rotate(11.3deg); } 47.5% { transform: rotate(18.5deg); }
+  48.75% { transform: rotate(20.9deg); } 50% { transform: rotate(19.9deg); } 51.25% { transform: rotate(14.9deg); }
+  52.5% { transform: rotate(4.0deg); } 53.75% { transform: rotate(-12.4deg); } 55% { transform: rotate(-28.1deg); }
+  56.25% { transform: rotate(-32.7deg); } 57.5% { transform: rotate(-22.6deg); } 58.75% { transform: rotate(-5.4deg); }
+  60% { transform: rotate(9.1deg); } 61.25% { transform: rotate(16.6deg); } 62.5% { transform: rotate(16.6deg); }
+  63.75% { transform: rotate(11.6deg); } 65% { transform: rotate(4.0deg); } 66.25% { transform: rotate(-3.9deg); }
+  67.5% { transform: rotate(-9.0deg); } 68.75% { transform: rotate(-9.7deg); } 70%, 100% { transform: rotate(-9.0deg); }
+}
+
+.wingTip {
+  transform: rotate(13deg);
+  transform-origin: 10px -2px;
+  animation: wing-tip 4s linear infinite;
+}
+/* prettier-ignore */
+@keyframes wing-tip {
+  0% { transform: rotate(13.0deg); } 1.25% { transform: rotate(11.2deg); } 2.5% { transform: rotate(4.6deg); }
+  3.75% { transform: rotate(-1.4deg); } 5% { transform: rotate(-1.5deg); } 6.25% { transform: rotate(4.1deg); }
+  7.5% { transform: rotate(12.5deg); } 8.75% { transform: rotate(21.4deg); } 10% { transform: rotate(29.7deg); }
+  11.25% { transform: rotate(34.0deg); } 12.5% { transform: rotate(28.7deg); } 13.75% { transform: rotate(12.9deg); }
+  15% { transform: rotate(-5.4deg); } 16.25% { transform: rotate(-15.3deg); } 17.5% { transform: rotate(-14.2deg); }
+  18.75% { transform: rotate(-6.9deg); } 20% { transform: rotate(2.0deg); } 21.25% { transform: rotate(10.7deg); }
+  22.5% { transform: rotate(19.6deg); } 23.75% { transform: rotate(28.2deg); } 25% { transform: rotate(33.7deg); }
+  26.25% { transform: rotate(30.7deg); } 27.5% { transform: rotate(16.6deg); } 28.75% { transform: rotate(-2.1deg); }
+  30% { transform: rotate(-14.3deg); } 31.25% { transform: rotate(-15.1deg); } 32.5% { transform: rotate(-8.6deg); }
+  33.75% { transform: rotate(0.2deg); } 35% { transform: rotate(9.0deg); } 36.25% { transform: rotate(17.8deg); }
+  37.5% { transform: rotate(26.6deg); } 38.75% { transform: rotate(33.1deg); } 40% { transform: rotate(32.3deg); }
+  41.25% { transform: rotate(20.1deg); } 42.5% { transform: rotate(1.4deg); } 43.75% { transform: rotate(-12.7deg); }
+  45% { transform: rotate(-15.7deg); } 46.25% { transform: rotate(-10.2deg); } 47.5% { transform: rotate(-1.6deg); }
+  48.75% { transform: rotate(7.3deg); } 50% { transform: rotate(16.0deg); } 51.25% { transform: rotate(24.9deg); }
+  52.5% { transform: rotate(32.2deg); } 53.75% { transform: rotate(33.3deg); } 55% { transform: rotate(23.4deg); }
+  56.25% { transform: rotate(5.1deg); } 57.5% { transform: rotate(-10.7deg); } 58.75% { transform: rotate(-16.0deg); }
+  60% { transform: rotate(-11.7deg); } 61.25% { transform: rotate(-2.8deg); } 62.5% { transform: rotate(6.6deg); }
+  63.75% { transform: rotate(13.9deg); } 65% { transform: rotate(18.2deg); } 66.25% { transform: rotate(18.9deg); }
+  67.5% { transform: rotate(16.4deg); } 68.75% { transform: rotate(13.6deg); } 70%, 100% { transform: rotate(13.0deg); }
+}
+
+/* ── Low screens and reduced motion ── */
+
+@media (max-height: 640px) {
+  .fern {
+    display: none;
+  }
+}
+
+/* A still picture: the sun is up. The classes are named one by one because a rule
+   like ".scene *" does not reach the copies that <use> makes. */
+@media (prefers-reduced-motion: reduce) {
+  .sun,
+  .warm,
+  .glintColumn,
+  .stars,
+  .day,
+  .shadeNear,
+  .shadeFar,
+  .twinkle,
+  .glint,
+  .ripple,
+  .clouds,
+  .mist,
+  .tree,
+  .frond,
+  .strip,
+  .gust,
+  .flock,
+  .rise,
+  .bird,
+  .wing,
+  .wingTip {
+    animation: none;
+  }
+}

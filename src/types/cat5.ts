@@ -1,3 +1,5 @@
+import type { TableHeaderProps } from './table';
+
 export interface ICat5Data {
   Waste_disposal_date: string;
   Consolidated_Waste: string;
@@ -15,12 +17,7 @@ export interface ICat5Data {
   TKT_Ton_km: string;
 }
 
-export const HEADER: {
-  name: string;
-  state: string;
-  sort: boolean;
-  filterable?: boolean;
-}[] = [
+export const HEADER: TableHeaderProps[] = [
   {
     name: 'cat5.waste_disposal_date',
     state: 'Waste_disposal_date',
@@ -68,6 +65,7 @@ export const HEADER: {
     state: 'Transportation_Distance_km',
     sort: true,
     filterable: true,
+    align: 'right',
   },
   {
     name: 'cat5.the_type_of_waste',
@@ -98,11 +96,13 @@ export const HEADER: {
     state: 'Weight_of_waste_treated_Unit_kg',
     sort: true,
     filterable: true,
+    align: 'right',
   },
   {
     name: 'cat5.tkt_ton_km',
     state: 'TKT_Ton_km',
     sort: true,
     filterable: true,
+    align: 'right',
   },
 ];

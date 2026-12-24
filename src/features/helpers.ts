@@ -76,13 +76,12 @@ export const createPagedThunk = <T, Q extends { page: number }>(
 
 /**
  * Wires a paged thunk to one list: tracks loading, appends pages and ignores
- * stale responses. `dedupeBy` drops rows whose key is already in the list.
+ * stale responses.
  */
 export const addPagedListCases = <S, T, Q>(
   builder: ActionReducerMapBuilder<S>,
   thunk: AsyncThunk<PagedResponse<T>, Q, ThunkConfig>,
   selectList: (state: Draft<S>) => Draft<PagedList<T>>,
-  dedupeBy?: (item: T) => unknown,
 ) => {
   builder
     .addCase(thunk.pending, (state, action) => {
@@ -95,12 +94,7 @@ export const addPagedListCases = <S, T, Q>(
       const list = selectList(state);
       if (action.meta.requestId !== list.requestId) return;
       list.loading = false;
-      let rows = action.payload.data;
-      if (dedupeBy) {
-        const seen = new Set((list.items as T[]).map(dedupeBy));
-        rows = rows.filter((item) => !seen.has(dedupeBy(item)));
-      }
-      (list.items as T[]).push(...rows);
+      (list.items as T[]).push(...action.payload.data);
       list.page += 1;
       list.hasMore = action.payload.hasMore;
     })

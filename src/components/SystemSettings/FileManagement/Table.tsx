@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { FaCircleCheck } from 'react-icons/fa6';
+import { useAppSelector } from '../../../app/hooks';
 import { useSocket } from '../../../hooks/useSocket';
+import Chip from '../../common/Chip';
 import CommonTable, { Td } from '../../common/Table';
 import fileManagementApi from '../../../api/filemanagement';
 import type { TableHeaderProps, SortState } from '../../../types/table';
@@ -23,26 +25,15 @@ type Props = {
 const StatusBadge = ({ done }: { done: boolean }) => {
   const { t } = useTranslation();
   return done ? (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full
-      bg-emerald-400/15 px-2.5 py-1 text-xs font-medium
-      text-emerald-300 ring-1 ring-emerald-400/30"
-    >
+    <Chip tone="emerald">
       <FaCircleCheck className="h-3 w-3 shrink-0" />
       {t('common.done')}
-    </span>
+    </Chip>
   ) : (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full
-      bg-blue-400/15 px-2.5 py-1 text-xs font-medium
-      text-blue-300 ring-1 ring-blue-400/30"
-    >
-      <span
-        className="h-3 w-3 shrink-0 animate-spin rounded-full
-        border-2 border-blue-400/30 border-t-blue-400"
-      />
+    <Chip tone="amber">
+      <span className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-current/30 border-t-current" />
       {t('common.pending')}
-    </span>
+    </Chip>
   );
 };
 
@@ -53,6 +44,8 @@ const Table = ({
   data,
   onReload,
 }: Props) => {
+  const { loading } = useAppSelector((state) => state.file);
+
   // ── Socket listeners ──────────────────────────────────────────────────────
   useSocket(import.meta.env.VITE_URLS, {
     'file-excel-done': (msg) => {
@@ -86,12 +79,12 @@ const Table = ({
     <CommonTable
       header={header}
       data={data}
-      loading={false}
+      loading={loading}
       activeSort={activeSort}
       onSortChange={setActiveSort}
       headerClassName="bg-[#636e61]/90 backdrop-blur-md"
       onRowClick={handleRowClick}
-      rowClassName={() => 'cursor-pointer hover:bg-white/[0.04]'}
+      rowClassName={() => 'cursor-pointer hover:bg-emerald-300/8'}
       renderRow={(item) => (
         <>
           <Td>{item.Module}</Td>

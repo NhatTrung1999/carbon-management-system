@@ -1,10 +1,14 @@
 import { useFormik } from 'formik';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { getDataCat5, resetDataCat5 } from '../../../features/categorySlice';
 import { generateFileExcel, previewPayload } from '../../../features/fileSlice';
-import { fetchDataAutoSendCMSCat5 } from '../../../features/autosendcmsSlice';
+import {
+  clearCMSRows,
+  fetchDataAutoSendCMSCat5,
+} from '../../../features/autosendcmsSlice';
 import { createLogCat5 } from '../../../features/logcatSlice';
+import { getErrorMessage } from '../../../features/helpers';
 import cmsApi from '../../../api/cms';
 import { Toast } from '../../../utils/Toast';
 import CategorySearchForm from '../CategorySearchForm';
@@ -59,35 +63,44 @@ const Search = ({
   const [loadingExcel, setLoadingExcel] = useState(false);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const dispatch = useAppDispatch();
+  const lastSearch = useRef(0);
 
   const formik = useFormik({
     initialValues: { dateFrom, dateTo, factory, dockey },
     onSubmit: async (data) => {
+      const search = ++lastSearch.current;
       dispatch(resetDataCat5());
+      // The rows of the previous search must not be sent while (or if) this one fails to load.
+      dispatch(clearCMSRows('autoSendCMSCat5'));
+      setLoadingFetch(true);
       setDateFrom(data.dateFrom);
       setDateTo(data.dateTo);
       setFactory(data.factory);
       setDockey(data.dockey);
-      await dispatch(
-        getDataCat5({
-          dateFrom: data.dateFrom,
-          dateTo: data.dateTo,
-          factory: data.factory,
-          page: 1,
-          sortField: activeSort.sortField,
-          sortOrder: activeSort.sortOrder,
-        }),
-      );
-      setLoadingFetch(true);
-      await dispatch(
-        fetchDataAutoSendCMSCat5({
-          dateFrom: data.dateFrom,
-          dateTo: data.dateTo,
-          factory: data.factory,
-          dockey: data.dockey,
-        }),
-      );
-      setLoadingFetch(false);
+      try {
+        await dispatch(
+          getDataCat5({
+            dateFrom: data.dateFrom,
+            dateTo: data.dateTo,
+            factory: data.factory,
+            page: 1,
+            sortField: activeSort.sortField,
+            sortOrder: activeSort.sortOrder,
+          }),
+        );
+        // A newer search has started: it reads its own rows.
+        if (search !== lastSearch.current) return;
+        await dispatch(
+          fetchDataAutoSendCMSCat5({
+            dateFrom: data.dateFrom,
+            dateTo: data.dateTo,
+            factory: data.factory,
+            dockey: data.dockey,
+          }),
+        );
+      } finally {
+        if (search === lastSearch.current) setLoadingFetch(false);
+      }
     },
   });
 
@@ -126,21 +139,31 @@ const Search = ({
 
   const onSendToCMS = async () => {
     setLoadingCMS(true);
-    const response = await cmsApi.createCMS(autoSendCMSCat5);
-    if (response.std_data.execution.code === '0') {
-      const result = await dispatch(createLogCat5(autoSendCMSCat5));
-      Toast.fire({
-        ...logResultToastOptions(result),
-        ...CMS_TOAST_BASE,
-      });
-    } else {
+    try {
+      const response = await cmsApi.createCMS(autoSendCMSCat5);
+      if (response.std_data.execution.code === '0') {
+        const result = await dispatch(createLogCat5(autoSendCMSCat5));
+        Toast.fire({
+          ...logResultToastOptions(result),
+          ...CMS_TOAST_BASE,
+        });
+      } else {
+        Toast.fire({
+          title: i18n.t('common.send_cms_failed'),
+          icon: 'error',
+          ...CMS_TOAST_BASE,
+        });
+      }
+    } catch (error) {
       Toast.fire({
         title: i18n.t('common.send_cms_failed'),
+        text: getErrorMessage(error),
         icon: 'error',
         ...CMS_TOAST_BASE,
       });
+    } finally {
+      setLoadingCMS(false);
     }
-    setLoadingCMS(false);
   };
 
   return (

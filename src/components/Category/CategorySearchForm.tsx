@@ -1,15 +1,14 @@
-import type { FormEvent, ChangeEvent } from 'react';
+import type { ChangeEvent, ComponentProps, FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import Button from '../common/Button';
-import Input from '../common/Input';
+import SearchForm from '../common/SearchForm';
 import Select from '../common/Select';
-import ExcelIcon from '../../assets/images/excel-icon.png';
-import SendIcon from '../../assets/images/send-to-CMS.png';
-import { FACTORIES, FILTER_GRID } from '../../utils/constants';
+import CmsActions from './CmsActions';
+import DateFactoryFields from './DateFactoryFields';
+import { FILTER_FIELD } from '../../utils/constants';
 
 type SelectOption = { name: string; value: string };
 
-export type CategorySearchFormProps = {
+type Props = ComponentProps<typeof CmsActions> & {
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
 
   dateFrom: string;
@@ -22,19 +21,9 @@ export type CategorySearchFormProps = {
 
   ryOptions?: SelectOption[];
   ry?: string;
-  isOpenRY?: boolean;
-
-  cmsCount: number;
-  loadingFetch: boolean;
-  loadingCMS: boolean;
-  loadingExcel: boolean;
-  loadingPreview: boolean;
-
-  onSendToCMS: () => void;
-  onExportExcel: () => void;
-  onPreviewPayload: () => void;
 };
 
+/** Search form of CAT 5, 7 and 9 & 12. */
 const CategorySearchForm = ({
   onSubmit,
   dateFrom,
@@ -45,129 +34,39 @@ const CategorySearchForm = ({
   dockey,
   ryOptions,
   ry,
-  isOpenRY = false,
-  cmsCount,
-  loadingFetch,
-  loadingCMS,
-  loadingExcel,
-  loadingPreview,
-  onSendToCMS,
-  onExportExcel,
-  onPreviewPayload,
-}: CategorySearchFormProps) => {
+  ...actions
+}: Props) => {
   const { t } = useTranslation();
 
-  const hasDockey = Boolean(dockeyOptions?.length);
-
   return (
-    <form className="mb-4 sm:mb-5 space-y-4" onSubmit={onSubmit}>
-      {/* ── Filters ── */}
-      <div className={FILTER_GRID}>
-        <div>
-          <Input
-            label={t('main.date_from')}
-            type="date"
-            name="dateFrom"
-            classNameLabel="mb-2 text-sm sm:text-base"
-            value={dateFrom}
-            onChange={handleChange}
-          />
-        </div>
-        <div>
-          <Input
-            label={t('main.date_to')}
-            type="date"
-            name="dateTo"
-            classNameLabel="mb-2 text-sm sm:text-base"
-            value={dateTo}
-            onChange={handleChange}
-          />
-        </div>
-        <div>
+    <SearchForm onSubmit={onSubmit} actions={<CmsActions {...actions} />}>
+      <DateFactoryFields
+        values={{ dateFrom, dateTo, factory }}
+        onChange={handleChange}
+      />
+      {dockeyOptions && (
+        <div className={FILTER_FIELD}>
           <Select
-            label={t('main.factory')}
-            name="factory"
-            classNameLabel="mb-2 text-sm sm:text-base"
-            value={factory}
+            label={t('cat1andcat4.dockey')}
+            name="dockey"
+            value={dockey}
             onChange={handleChange}
-            isShowAllSelect={true}
-            showAllSelect={true}
-            options={FACTORIES}
+            options={dockeyOptions}
           />
         </div>
-        {hasDockey && (
-          <div>
-            <Select
-              label="Dockey"
-              name="dockey"
-              classNameLabel="mb-2 text-sm sm:text-base"
-              value={dockey ?? ''}
-              onChange={handleChange}
-              options={dockeyOptions!}
-            />
-          </div>
-        )}
-        {isOpenRY && (
-          <div>
-            <Select
-              label="RY"
-              name="ry"
-              classNameLabel="mb-2 text-sm sm:text-base"
-              value={ry ?? ''}
-              onChange={handleChange}
-              options={ryOptions!}
-            />
-          </div>
-        )}
-      </div>
-
-      {/* ── Actions ── */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-2 sm:items-center">
-        <Button
-          label={t('main.search')}
-          type="submit"
-          variant="search"
-          className="w-full sm:w-auto"
-        />
-        <Button
-          label={
-            loadingFetch
-              ? t('common.loading_erp')
-              : loadingCMS
-                ? t('common.loading')
-                : `${t('main.send_to_CMS')} (${cmsCount})`
-          }
-          type="button"
-          onClick={onSendToCMS}
-          variant="cms"
-          className="w-full sm:w-auto"
-          imgSrc={SendIcon}
-          disabled={loadingCMS || loadingFetch || cmsCount === 0}
-        />
-        <Button
-          label={
-            loadingExcel ? t('common.loading') : t('main.export_excel_file')
-          }
-          type="button"
-          onClick={onExportExcel}
-          variant="excel"
-          className="w-full sm:w-auto"
-          imgSrc={ExcelIcon}
-          disabled={loadingExcel}
-        />
-        <Button
-          label={
-            loadingPreview ? t('common.loading') : t('common.preview_payload')
-          }
-          type="button"
-          onClick={onPreviewPayload}
-          variant="excel"
-          className="w-full sm:w-auto"
-          imgSrc={ExcelIcon}
-          disabled={loadingPreview}
-        />
-      </div>
-    </form>
+      )}
+      {ryOptions && (
+        <div className={FILTER_FIELD}>
+          <Select
+            label={t('cat9andcat12.ry')}
+            name="ry"
+            value={ry}
+            onChange={handleChange}
+            options={ryOptions}
+          />
+        </div>
+      )}
+    </SearchForm>
   );
 };
 

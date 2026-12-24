@@ -2,18 +2,17 @@ import { useState } from 'react';
 import { useFormik } from 'formik';
 import { useTranslation } from 'react-i18next';
 import Button from '../common/Button';
-import Input from '../common/Input';
-import Select from '../common/Select';
+import SearchForm from '../common/SearchForm';
 import DataTable from '../common/DataTable';
+import DateFactoryFields from './DateFactoryFields';
 import ExcelIcon from '../../assets/images/excel-icon.png';
 import { useInfiniteList } from '../../hooks/useInfiniteList';
 import type { TableHeaderProps } from '../../types/table';
 import type { DateFactoryFilter } from '../../types/query';
 import type { PagedList } from '../../features/helpers';
 import {
+  ACTION_BUTTON,
   DEFAULT_FACTORY,
-  FACTORIES,
-  FILTER_GRID,
   SCROLL_ROOM,
 } from '../../utils/constants';
 import { downloadBlob } from '../../utils/download';
@@ -93,69 +92,34 @@ const LoggingPage = <T extends object>({
   };
 
   return (
-    <div className="flex min-h-full min-w-0 flex-col xl:h-full xl:min-h-0">
-      <div className="shrink-0 min-w-0 overflow-x-auto">
-        <form className="mb-4 sm:mb-5 space-y-4" onSubmit={formik.handleSubmit}>
-          <div className={FILTER_GRID}>
-            <div>
-              <Input
-                label={t('main.date_from')}
-                type="date"
-                name="dateFrom"
-                classNameLabel="mb-2 text-sm sm:text-base"
-                value={formik.values.dateFrom}
-                onChange={formik.handleChange}
-              />
-            </div>
-            <div>
-              <Input
-                label={t('main.date_to')}
-                type="date"
-                name="dateTo"
-                classNameLabel="mb-2 text-sm sm:text-base"
-                value={formik.values.dateTo}
-                onChange={formik.handleChange}
-              />
-            </div>
-            <div>
-              <Select
-                label={t('main.factory')}
-                name="factory"
-                classNameLabel="mb-2 text-sm sm:text-base"
-                value={formik.values.factory}
-                onChange={formik.handleChange}
-                isShowAllSelect={true}
-                showAllSelect={true}
-                options={FACTORIES}
-              />
-            </div>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-2 sm:items-center">
+    <div className="flex min-h-full min-w-0 flex-col menu:h-full menu:min-h-0">
+      <SearchForm
+        onSubmit={formik.handleSubmit}
+        className="mb-5"
+        inlineActions="after-search"
+        actions={
+          exportExcel && (
             <Button
-              label={t('main.search')}
-              type="submit"
-              variant="search"
-              className="w-full sm:w-auto"
+              label={
+                loadingExcel ? t('common.loading') : t('main.export_excel_file')
+              }
+              type="button"
+              onClick={onExportExcel}
+              variant="excel"
+              // As high as the Search button next to it.
+              className={`${ACTION_BUTTON} lake:min-h-11!`}
+              imgSrc={ExcelIcon}
+              disabled={loadingExcel}
             />
-            {exportExcel && (
-              <Button
-                label={
-                  loadingExcel
-                    ? t('common.loading')
-                    : t('main.export_excel_file')
-                }
-                type="button"
-                onClick={onExportExcel}
-                variant="excel"
-                className="w-full sm:w-auto"
-                imgSrc={ExcelIcon}
-                disabled={loadingExcel}
-              />
-            )}
-          </div>
-        </form>
-      </div>
-      <div className="mt-4 flex min-h-[320px] min-w-0 flex-col overflow-hidden xl:min-h-0 xl:flex-1">
+          )
+        }
+      >
+        <DateFactoryFields
+          values={formik.values}
+          onChange={formik.handleChange}
+        />
+      </SearchForm>
+      <div className="flex min-h-[320px] min-w-0 flex-col menu:min-h-[240px] menu:flex-1">
         <DataTable
           header={header}
           data={items}

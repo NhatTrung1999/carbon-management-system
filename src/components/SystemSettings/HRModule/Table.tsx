@@ -6,6 +6,7 @@ import CommonTable, { Td } from '../../common/Table';
 import { ActionBtn, EditInput, EditSelect } from '../../common/TableControls';
 import type { TableHeaderProps, SortState } from '../../../types/table';
 import type { IHRModule } from '../../../types/hrmodule';
+import { SCROLL_ROOM } from '../../../utils/constants';
 import { formatDate } from '../../../utils/formatDate';
 
 type Props = {
@@ -39,7 +40,7 @@ const Table = ({
   onSave,
 }: Props) => {
   const { t } = useTranslation();
-  const { loading } = useAppSelector((state) => state.hrmodule.list);
+  const { loading, hasMore } = useAppSelector((state) => state.hrmodule.list);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editFormData, setEditFormData] = useState<IHRModule | null>(null);
@@ -76,6 +77,7 @@ const Table = ({
       onSortChange={setActiveSort}
       tableRef={tableRef}
       onScroll={onScroll}
+      className={hasMore && data.length > 0 ? SCROLL_ROOM : undefined}
       headerClassName="bg-[#636e61] backdrop-blur-md"
       rowClassName={(item) =>
         editingId === item.ID ? 'bg-emerald-400/[0.04]' : undefined
@@ -115,7 +117,7 @@ const Table = ({
             <Td>{item.BusRoute}</Td>
             <Td>{item.BusStation}</Td>
             <Td>{item.PickUpPoint}</Td>
-            <Td>{item.Number_of_Working_Days}</Td>
+            <Td className="text-right">{item.Number_of_Working_Days}</Td>
             <Td>
               <div className="flex items-center justify-center gap-1.5">
                 {isEditing ? (

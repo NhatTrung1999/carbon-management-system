@@ -1,3 +1,5 @@
+import type { TableHeaderProps } from './table';
+
 export interface ICat7Data {
   Staff_ID: string;
   Residential_address: string;
@@ -7,7 +9,7 @@ export interface ICat7Data {
   PKT_p_km: number;
 }
 
-export const HEADER: { name: string; state: string; sort: boolean }[] = [
+export const HEADER: TableHeaderProps[] = [
   {
     name: 'cat7.staff_id',
     state: 'Staff_ID',
@@ -27,15 +29,18 @@ export const HEADER: { name: string; state: string; sort: boolean }[] = [
     name: 'cat7.km',
     state: 'km',
     sort: true,
+    align: 'right',
   },
   {
     name: 'cat7.number_of_working_days',
     state: 'Number_of_working_days',
     sort: true,
+    align: 'right',
   },
   {
     name: 'cat7.pkt_p_km',
     state: 'PKT_p_km',
     sort: true,
+    align: 'right',
   },
 ];

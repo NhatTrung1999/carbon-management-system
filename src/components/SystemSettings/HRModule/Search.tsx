@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAppDispatch } from '../../../app/hooks';
 import Button from '../../common/Button';
 import Input from '../../common/Input';
+import SearchForm from '../../common/SearchForm';
 import Select from '../../common/Select';
 import ModalHR from './ModalHR';
 import hrApi from '../../../api/hr';
@@ -17,7 +18,7 @@ import type { SortState } from '../../../types/table';
 import { downloadBlob } from '../../../utils/download';
 import { Toast } from '../../../utils/Toast';
 import i18n from '../../../i18n';
-import { FILTER_GRID } from '../../../utils/constants';
+import { ACTION_BUTTON, FILTER_FIELD } from '../../../utils/constants';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -136,9 +137,31 @@ const Search = ({
 
   return (
     <>
-      <form className="flex flex-col gap-4" onSubmit={formik.handleSubmit}>
-        {/* Filter grid */}
-        <div className={FILTER_GRID}>
+      <SearchForm
+        onSubmit={formik.handleSubmit}
+        inlineActions
+        actions={
+          <>
+            <Button
+              label={t('main.export_excel_file')}
+              type="button"
+              variant="excel"
+              imgSrc={ExcelIcon}
+              className={ACTION_BUTTON}
+              onClick={handleExport}
+            />
+            <Button
+              label={t('main.import_excel_file')}
+              type="button"
+              variant="excel"
+              imgSrc={ExcelIcon}
+              className={ACTION_BUTTON}
+              onClick={() => setIsOpen(true)}
+            />
+          </>
+        }
+      >
+        <div className={FILTER_FIELD}>
           <Input
             label={t('main.date_from')}
             type="date"
@@ -146,6 +169,8 @@ const Search = ({
             value={formik.values.dateFrom}
             onChange={formik.handleChange}
           />
+        </div>
+        <div className={FILTER_FIELD}>
           <Input
             label={t('main.date_to')}
             type="date"
@@ -153,6 +178,8 @@ const Search = ({
             value={formik.values.dateTo}
             onChange={formik.handleChange}
           />
+        </div>
+        <div className={FILTER_FIELD}>
           <Input
             label={t('dataHRCollecMod.fullname')}
             type="text"
@@ -160,6 +187,8 @@ const Search = ({
             value={formik.values.fullName}
             onChange={formik.handleChange}
           />
+        </div>
+        <div className={FILTER_FIELD}>
           <Input
             label={t('dataHRCollecMod.id')}
             type="text"
@@ -167,8 +196,9 @@ const Search = ({
             value={formik.values.id}
             onChange={formik.handleChange}
           />
-
-          {/* Department — custom Select thay react-select */}
+        </div>
+        {/* Department — custom Select thay react-select */}
+        <div className={FILTER_FIELD}>
           <Select
             label={t('dataHRCollecMod.department')}
             name="department"
@@ -178,7 +208,8 @@ const Search = ({
             isShowAllSelect
             showAllSelect
           />
-
+        </div>
+        <div className={FILTER_FIELD}>
           <Input
             label={t('dataHRCollecMod.join_date_from')}
             type="date"
@@ -186,6 +217,8 @@ const Search = ({
             value={formik.values.joinDateFrom}
             onChange={formik.handleChange}
           />
+        </div>
+        <div className={FILTER_FIELD}>
           <Input
             label={t('dataHRCollecMod.join_date_to')}
             type="date"
@@ -194,26 +227,7 @@ const Search = ({
             onChange={formik.handleChange}
           />
         </div>
-
-        {/* Actions */}
-        <div className="flex flex-wrap gap-2">
-          <Button label={t('main.search')} type="submit" variant="search" />
-          <Button
-            label={t('main.export_excel_file')}
-            type="button"
-            variant="excel"
-            imgSrc={ExcelIcon}
-            onClick={handleExport}
-          />
-          <Button
-            label={t('main.import_excel_file')}
-            type="button"
-            variant="excel"
-            imgSrc={ExcelIcon}
-            onClick={() => setIsOpen(true)}
-          />
-        </div>
-      </form>
+      </SearchForm>
 
       {isOpen && <ModalHR setIsOpen={setIsOpen} />}
     </>

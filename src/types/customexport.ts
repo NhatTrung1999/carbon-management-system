@@ -1,3 +1,5 @@
+import type { TableHeaderProps } from './table';
+
 export interface ICustomExportData {
   No: number;
   Factory: string;
@@ -11,11 +13,7 @@ export interface ICustomExportData {
   Number_of_Working_Days: number;
 }
 
-export const HEADER_CUSTOM_EXPORT: {
-  name: string;
-  state: string;
-  sort: boolean;
-}[] = [
+export const HEADER_CUSTOM_EXPORT: TableHeaderProps[] = [
   {
     name: 'cat7.no',
     state: 'No',
@@ -65,5 +63,6 @@ export const HEADER_CUSTOM_EXPORT: {
     name: 'cat7.number_of_working_days',
     state: 'Number_of_Working_Days',
     sort: true,
+    align: 'right',
   },
 ];

@@ -9,9 +9,9 @@ import {
   resetDataCustomExport,
 } from '../../../../features/categorySlice';
 import { generateFileExcel } from '../../../../features/fileSlice';
-import Input from '../../../common/Input';
-import Select from '../../../common/Select';
-import { FACTORIES, FILTER_GRID } from '../../../../utils/constants';
+import SearchForm from '../../../common/SearchForm';
+import DateFactoryFields from '../../DateFactoryFields';
+import { ACTION_BUTTON } from '../../../../utils/constants';
 import Button from '../../../common/Button';
 import { toastStatus } from '../../../../utils/toastResult';
 
@@ -87,49 +87,11 @@ const Search = ({
   };
 
   return (
-    <form className="mb-4 sm:mb-5 space-y-4" onSubmit={formik.handleSubmit}>
-      <div className={FILTER_GRID}>
-        <div>
-          <Input
-            label={t('main.date_from')}
-            type="date"
-            name="dateFrom"
-            classNameLabel="mb-2 text-sm sm:text-base"
-            value={formik.values.dateFrom}
-            onChange={formik.handleChange}
-          />
-        </div>
-        <div>
-          <Input
-            label={t('main.date_to')}
-            type="date"
-            name="dateTo"
-            classNameLabel="mb-2 text-sm sm:text-base"
-            value={formik.values.dateTo}
-            onChange={formik.handleChange}
-          />
-        </div>
-        <div>
-          <Select
-            label={t('main.factory')}
-            name="factory"
-            classNameLabel="mb-2 text-sm sm:text-base"
-            value={formik.values.factory}
-            onChange={formik.handleChange}
-            isShowAllSelect={true}
-            showAllSelect={true}
-            options={FACTORIES}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-2 sm:items-center">
-        <Button
-          label={t('main.search')}
-          type="submit"
-          variant="search"
-          className="w-full sm:w-auto"
-        />
+    <SearchForm
+      onSubmit={formik.handleSubmit}
+      className="mb-5"
+      inlineActions="after-search"
+      actions={
         <Button
           label={
             loadingExcel ? t('common.loading') : t('main.export_excel_file')
@@ -137,12 +99,18 @@ const Search = ({
           type="button"
           onClick={onExportExcel}
           variant="excel"
-          className="w-full sm:w-auto"
+          // As high as the Search button next to it.
+          className={`${ACTION_BUTTON} lake:min-h-11!`}
           imgSrc={ExcelIcon}
           disabled={loadingExcel}
         />
-      </div>
-    </form>
+      }
+    >
+      <DateFactoryFields
+        values={formik.values}
+        onChange={formik.handleChange}
+      />
+    </SearchForm>
   );
 };
 

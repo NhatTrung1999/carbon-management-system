@@ -1,3 +1,5 @@
+import type { TableHeaderProps } from './table';
+
 export interface ICat9AndCat12Data {
   No: number;
   Date: string;
@@ -40,7 +42,7 @@ export interface IPortCodeData {
   UpdatedDate: string;
 }
 
-export const HEADER = [
+export const HEADER: TableHeaderProps[] = [
   {
     name: 'cat9andcat12.no',
     state: 'No',
@@ -106,12 +108,14 @@ export const HEADER = [
     state: 'Quantity',
     sort: true,
     filterable: true,
+    align: 'right',
   },
   {
     name: 'cat9andcat12.gross_weight_unit_ton',
     state: 'Gross_Weight',
     sort: true,
     filterable: true,
+    align: 'right',
   },
   {
     name: 'cat9andcat12.customer_id',
@@ -142,18 +146,21 @@ export const HEADER = [
     state: 'Land_Transport_Distance',
     sort: true,
     filterable: true,
+    align: 'right',
   },
   {
     name: 'cat9andcat12.sea_transport_distance',
     state: 'Sea_Transport_Distance',
     sort: true,
     filterable: true,
+    align: 'right',
   },
   {
     name: 'cat9andcat12.air_transport_distance',
     state: 'Air_Transport_Distance',
     sort: true,
     filterable: true,
+    align: 'right',
   },
   {
     name: 'cat9andcat12.transport_method',
@@ -166,18 +173,21 @@ export const HEADER = [
     state: 'Land_Transport_Ton_Kilometers',
     sort: true,
     filterable: true,
+    align: 'right',
   },
   {
     name: 'cat9andcat12.sea_transport_ton_kilometers',
     state: 'Sea_Transport_Ton_Kilometers',
     sort: true,
     filterable: true,
+    align: 'right',
   },
   {
     name: 'cat9andcat12.air_transport_ton_kilometers',
     state: 'Air_Transport_Ton_Kilometers',
     sort: true,
     filterable: true,
+    align: 'right',
   },
 ];
 

@@ -27,7 +27,6 @@ const fileManagementApi = {
     factory,
     ry = 'ALL',
     field,
-    usage,
     unitWeight,
     weight,
     departure,
@@ -38,7 +37,6 @@ const fileManagementApi = {
     factory: string;
     ry?: string;
     field?: string[];
-    usage?: boolean;
     unitWeight?: boolean;
     weight?: boolean;
     departure?: boolean;
@@ -52,7 +50,6 @@ const fileManagementApi = {
         Factory: factory,
         RY: ry,
         Fields: field,
-        Usage: usage,
         UnitWeight: unitWeight,
         Weight: weight,
         Departure: departure,

@@ -1,3 +1,5 @@
+import type { TableHeaderProps } from './table';
+
 export interface ICat6RouteItem {
   AddressName: string;
   Transport: string;
@@ -67,7 +69,7 @@ const fixedCat6Header = [
   },
 ] as const;
 
-export const getCat6Header = () => [
+export const getCat6Header = (): TableHeaderProps[] => [
   ...fixedCat6Header,
   {
     name: 'cat6.departure',
@@ -88,6 +90,7 @@ export const getCat6Header = () => [
     name: 'cat6.number_of_nights_stayed',
     state: 'Number_of_nights_stayed',
     sort: true,
+    align: 'right',
   },
 ];
 

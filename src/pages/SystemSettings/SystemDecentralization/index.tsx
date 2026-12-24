@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck } from 'lucide-react';
-import { BreadcrumbData } from '../../../types/breadcrumb';
-import Breadcrumb from '../../../components/common/Breadcrumb';
 import Button from '../../../components/common/Button';
+import Checkbox from '../../../components/common/Checkbox';
 import Input from '../../../components/common/Input';
+import PageLayout from '../../../components/common/PageLayout';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { getSearch } from '../../../features/userSlice';
 import type { IUserManagement } from '../../../types/users';
-import { BREADCRUMB } from '../../../utils/constants';
+import { ACTION_BUTTON } from '../../../utils/constants';
 import { MENU_SIDEBAR } from '../../../utils/menu';
 import usersApi from '../../../api/users';
 import { Toast } from '../../../utils/Toast';
@@ -44,6 +44,8 @@ const SystemDecentralization = () => {
   const [configured, setConfigured] = useState(false);
   const [loadingPermission, setLoadingPermission] = useState(false);
   const [saving, setSaving] = useState(false);
+  // The user on screen; replies about another user are ignored.
+  const shownUserID = useRef<string | null>(null);
 
   const filteredUsers = useMemo(() => {
     const value = keyword.toLowerCase().trim();
@@ -67,19 +69,28 @@ const SystemDecentralization = () => {
   }, [dispatch]);
 
   const loadPermissions = async (item: IUserManagement) => {
+    shownUserID.current = item.UserID;
     setSelectedUser(item);
     setLoadingPermission(true);
     try {
       const res = await usersApi.getModulePermissions(item.UserID);
+      if (shownUserID.current !== item.UserID) return;
       setConfigured(res.permissionsConfigured);
       setSelectedPaths(res.modulePermissions);
     } catch {
+      if (shownUserID.current !== item.UserID) return;
+      // Nobody stays chosen, so the boxes of the previous user cannot be saved for this one.
+      shownUserID.current = null;
+      setSelectedUser(null);
+      setSelectedPaths([]);
       Toast.fire({
         icon: 'error',
         title: i18n.t('common.load_permissions_failed'),
       });
     } finally {
-      setLoadingPermission(false);
+      if ([item.UserID, null].includes(shownUserID.current)) {
+        setLoadingPermission(false);
+      }
     }
   };
 
@@ -124,8 +135,10 @@ const SystemDecentralization = () => {
         allModulePaths,
         user?.UserID,
       );
-      setConfigured(res.permissionsConfigured);
-      setSelectedPaths(res.modulePermissions);
+      if (shownUserID.current === selectedUser.UserID) {
+        setConfigured(res.permissionsConfigured);
+        setSelectedPaths(res.modulePermissions);
+      }
       Toast.fire({ icon: 'success', title: i18n.t('common.saved_success') });
     } catch {
       Toast.fire({
@@ -138,25 +151,11 @@ const SystemDecentralization = () => {
   };
 
   return (
-    <div className="flex min-h-full min-w-0 flex-col gap-4 px-2 sm:px-4 xl:h-full xl:min-h-0">
-      <div>
-        <Breadcrumb
-          items={BreadcrumbData(
-            t(BREADCRUMB),
-            t('system_decentral.system_decentralization'),
-          )}
-        />
-        <h1 className="text-2xl font-bold tracking-tight text-white/90 sm:text-3xl">
-          {t('system_decentral.system_decentralization')}
-        </h1>
-      </div>
-
-      <div
-        className="relative grid min-w-0 gap-4 overflow-hidden glass-panel p-4
-        xl:grid-cols-[340px_minmax(0,1fr)] xl:min-h-0 xl:flex-1"
-      >
-        <div className="flex min-h-[360px] max-h-[420px] min-w-0 flex-col overflow-hidden rounded-xl xl:max-h-none border border-white/[0.08] bg-white/[0.03]">
-          <div className="shrink-0 border-b border-white/[0.08] p-4">
+    <PageLayout name={t('system_decentral.system_decentralization')}>
+      <div className="relative flex min-w-0 flex-col menu:min-h-0 menu:flex-1 menu:flex-row">
+        {/* Users */}
+        <div className="flex min-w-0 shrink-0 flex-col border-b border-white/10 menu:w-[290px] menu:border-r menu:border-b-0">
+          <div className="shrink-0 px-4 pt-[18px] pb-3">
             <Input
               label={t('system_decentral.user')}
               name="keyword"
@@ -167,56 +166,51 @@ const SystemDecentralization = () => {
             />
           </div>
 
-          <div className="min-h-0 flex-1 overflow-auto p-2 [scrollbar-width:thin]">
-            {filteredUsers.map((item) => {
-              const active = selectedUser?.ID === item.ID;
-              return (
-                <button
-                  key={item.ID}
-                  type="button"
-                  onClick={() => loadPermissions(item)}
-                  className={`w-full rounded-lg px-3 py-3 text-left transition-colors
-                    ${
-                      active
-                        ? 'bg-emerald-400/15 text-white ring-1 ring-emerald-400/25'
-                        : 'text-white/75 hover:bg-white/[0.06] hover:text-white'
-                    }`}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="truncate text-sm font-semibold">
-                      {item.UserID}
-                    </span>
-                    <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px]">
-                      {item.Role}
-                    </span>
-                  </div>
-                  <div className="mt-1 truncate text-xs text-white/45">
-                    {item.Name || item.Email}
-                  </div>
-                </button>
-              );
-            })}
+          <div className="scrollbar-thin-emerald h-[240px] overflow-auto px-2.5 pb-2.5 menu:h-auto menu:min-h-0 menu:flex-1">
+            {filteredUsers.map((item) => (
+              <button
+                key={item.ID}
+                type="button"
+                aria-pressed={selectedUser?.ID === item.ID}
+                onClick={() => loadPermissions(item)}
+                className="flex min-h-14 w-full cursor-pointer flex-col justify-center rounded-[14px] px-3.5 py-2 text-left text-white transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-300/70 not-aria-pressed:hover:bg-white/7 aria-pressed:bg-emerald-300/16"
+              >
+                <span className="flex w-full items-center justify-between gap-3">
+                  <span className="truncate text-sm font-semibold">
+                    {item.UserID}
+                  </span>
+                  <span className="shrink-0 rounded-full bg-white/8 px-2 py-0.5 text-[11px] font-semibold text-white/80">
+                    {item.Role}
+                  </span>
+                </span>
+                <span className="w-full truncate text-[12.5px] text-white/70">
+                  {item.Name || item.Email}
+                </span>
+              </button>
+            ))}
 
             {filteredUsers.length === 0 && (
-              <div className="px-3 py-10 text-center text-sm text-white/35">
+              <div className="px-3 py-10 text-center text-sm text-white/62">
                 {t('system_decentral.no_users')}
               </div>
             )}
           </div>
         </div>
 
-        <div className="flex min-h-[420px] min-w-0 flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.03]">
-          <div className="flex shrink-0 flex-col gap-3 border-b border-white/[0.08] p-4 lg:flex-row lg:items-center lg:justify-between">
+        {/* Modules the chosen user can open */}
+        <div className="flex min-w-0 flex-col menu:min-h-0 menu:flex-1">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-white/10 px-4 py-4 menu:px-6 menu:pt-[18px]">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-white">
-                <ShieldCheck className="h-5 w-5 text-emerald-300" />
-                <span className="font-semibold">
-                  {selectedUser
-                    ? `${selectedUser.UserID} - ${selectedUser.Name}`
-                    : t('system_decentral.choose_user')}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-white/45">
+              <h2 className="flex items-center gap-2 text-lg leading-snug font-bold text-white">
+                <ShieldCheck
+                  aria-hidden="true"
+                  className="h-5 w-5 shrink-0 text-emerald-300"
+                />
+                {selectedUser
+                  ? `${selectedUser.UserID} - ${selectedUser.Name}`
+                  : t('system_decentral.choose_user')}
+              </h2>
+              <p className="mt-1 text-[13.5px] text-white/74">
                 {selectedUser
                   ? configured
                     ? t('system_decentral.modules_enabled', {
@@ -228,11 +222,12 @@ const SystemDecentralization = () => {
               </p>
             </div>
 
-            <div className="flex shrink-0 flex-wrap gap-2">
+            <div className="flex flex-auto flex-wrap items-center gap-2 menu:flex-none">
               <Button
                 label={t('common.select_all')}
                 type="button"
                 variant="secondary"
+                className={ACTION_BUTTON}
                 onClick={handleSelectAll}
                 disabled={!selectedUser || loadingPermission || saving}
               />
@@ -240,84 +235,68 @@ const SystemDecentralization = () => {
                 label={t('common.clear')}
                 type="button"
                 variant="secondary"
+                className={ACTION_BUTTON}
                 onClick={handleClearAll}
                 disabled={!selectedUser || loadingPermission || saving}
               />
               <Button
                 label={saving ? t('common.saving') : t('common.save')}
                 type="button"
-                variant="primary"
+                variant="search"
+                className={ACTION_BUTTON}
                 onClick={handleSave}
                 disabled={!selectedUser || loadingPermission || saving}
               />
             </div>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-auto p-4 [scrollbar-width:thin]">
+          <div className="scrollbar-thin-emerald px-4 pb-5 menu:min-h-0 menu:flex-1 menu:overflow-auto menu:px-6">
             {loadingPermission ? (
-              <div className="py-14 text-center text-sm text-white/40">
+              <div className="py-14 text-center text-sm text-white/62">
                 {t('system_decentral.loading_permissions')}
               </div>
             ) : (
-              <div className="space-y-4">
-                {MENU_SIDEBAR.map((group) => {
-                  const groupPaths = group.sidebarItem.map((item) => item.path);
-                  const checkedCount = groupPaths.filter((path) =>
-                    selectedSet.has(path),
-                  ).length;
+              MENU_SIDEBAR.map((group) => {
+                const groupPaths = group.sidebarItem.map((item) => item.path);
+                const checkedCount = groupPaths.filter((path) =>
+                  selectedSet.has(path),
+                ).length;
 
-                  return (
-                    <section
-                      key={group.name}
-                      className="rounded-xl border border-white/[0.08] bg-white/[0.03]"
+                return (
+                  <section key={group.name}>
+                    <button
+                      type="button"
+                      onClick={() => toggleGroup(group.name)}
+                      disabled={!selectedUser}
+                      className="flex w-full items-center justify-between gap-3 pt-[18px] pb-2 text-left text-[13px] font-semibold text-white/70 transition-colors not-disabled:cursor-pointer not-disabled:hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-300/70"
                     >
-                      <button
-                        type="button"
-                        onClick={() => toggleGroup(group.name)}
-                        disabled={!selectedUser}
-                        className="flex w-full items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 text-left"
-                      >
-                        <span className="font-semibold text-white">
-                          {t(group.name)}
-                        </span>
-                        <span className="text-xs text-white/45">
-                          {checkedCount}/{groupPaths.length}
-                        </span>
-                      </button>
+                      <span>{t(group.name)}</span>
+                      <span>
+                        {checkedCount}/{groupPaths.length}
+                      </span>
+                    </button>
 
-                      <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2 2xl:grid-cols-3">
-                        {group.sidebarItem.map((item) => (
-                          <label
-                            key={item.path}
-                            className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-3 transition-colors
-                              ${
-                                selectedSet.has(item.path)
-                                  ? 'border-emerald-400/30 bg-emerald-400/10 text-white'
-                                  : 'border-white/[0.06] bg-white/[0.02] text-white/70 hover:bg-white/[0.05]'
-                              }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={selectedSet.has(item.path)}
-                              onChange={() => togglePath(item.path)}
-                              disabled={!selectedUser}
-                              className="h-4 w-4 shrink-0 accent-emerald-400"
-                            />
-                            <span className="min-w-0 truncate text-sm font-medium">
-                              {t(item.text)}
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-                    </section>
-                  );
-                })}
-              </div>
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] gap-2.5">
+                      {group.sidebarItem.map((item) => (
+                        <Checkbox
+                          key={item.path}
+                          card
+                          id={item.path}
+                          title={t(item.text)}
+                          checked={selectedSet.has(item.path)}
+                          onChange={() => togglePath(item.path)}
+                          disabled={!selectedUser}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                );
+              })
             )}
           </div>
         </div>
       </div>
-    </div>
+    </PageLayout>
   );
 };
 

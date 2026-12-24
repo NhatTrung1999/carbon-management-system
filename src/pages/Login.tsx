@@ -159,8 +159,8 @@ const Login = () => {
           </p>
         </section>
 
-        {/* RIGHT: equal space above (before:) and below keeps the card centered */}
-        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col before:flex-1 lg:flex-none">
+        {/* RIGHT */}
+        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center lg:flex-none">
           <form
             onSubmit={formik.handleSubmit}
             style={AFTER_INTRO}
@@ -257,12 +257,12 @@ const Login = () => {
                 className="pointer-events-none absolute right-5 top-4"
               />
             </div>
-          </form>
 
-          {/* FOOTER */}
-          <p className="flex min-h-12 flex-1 items-end justify-center text-xs font-medium leading-[1.4] text-white/76 lg:min-h-10 lg:justify-end">
-            {t('main.carbon_management_website')} © {new Date().getFullYear()}
-          </p>
+            {/* COPYRIGHT */}
+            <p className="text-center text-xs font-medium leading-[1.4] text-white/76">
+              {t('main.carbon_management_website')} © {new Date().getFullYear()}
+            </p>
+          </form>
         </div>
       </main>
     </div>

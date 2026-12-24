@@ -10,7 +10,7 @@ const Breadcrumb = ({ items }: Props) => {
   return (
     <nav
       aria-label="Breadcrumb"
-      className="mb-4 flex items-center gap-1.5 lake:mb-2"
+      className="mb-4 flex flex-wrap items-center gap-1.5 lake:mb-2"
     >
       {items?.map((item, index) => {
         const isLast = index === items.length - 1;

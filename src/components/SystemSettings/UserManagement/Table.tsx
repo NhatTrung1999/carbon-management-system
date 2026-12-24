@@ -1,4 +1,5 @@
 import { useAppSelector } from '../../../app/hooks';
+import Chip from '../../common/Chip';
 import CommonTable, { Td } from '../../common/Table';
 import type { TableHeaderProps, SortState } from '../../../types/table';
 import type { IUserManagement } from '../../../types/users';
@@ -41,9 +42,7 @@ const Table = ({
       onRowClick={handleRowClick}
       rowClassName={(item) =>
         `${setActiveRow ? 'cursor-pointer' : ''} ${
-          activeRow === item.ID
-            ? 'bg-emerald-400/10 ring-1 ring-inset ring-emerald-400/20'
-            : 'hover:bg-white/[0.04]'
+          activeRow === item.ID ? 'bg-emerald-300/16' : 'hover:bg-emerald-300/8'
         }`
       }
       renderRow={(item) => (
@@ -52,7 +51,13 @@ const Table = ({
           <Td>{item.Name}</Td>
           <Td>{item.Email}</Td>
           <Td>{item.Role}</Td>
-          <Td>{item.Status}</Td>
+          <Td>
+            {item.Status && (
+              <Chip tone={item.Status === 'Active' ? 'emerald' : 'amber'}>
+                {item.Status}
+              </Chip>
+            )}
+          </Td>
           <Td>{item.CreatedAt}</Td>
           <Td>{formatDate(item.CreatedDate)}</Td>
           <Td>{item.UpdatedAt}</Td>

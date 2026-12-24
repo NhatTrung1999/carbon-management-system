@@ -1,11 +1,9 @@
 import { useFormik } from 'formik';
-import Button from '../../common/Button';
-import Input from '../../common/Input';
-
-import ExcelIcon from '../../../assets/images/excel-icon.png';
-import SendIcon from '../../../assets/images/send-to-CMS.png';
+import SearchForm from '../../common/SearchForm';
 import Select from '../../common/Select';
 import Checkbox from '../../common/Checkbox';
+import CmsActions from '../CmsActions';
+import DateFactoryFields from '../DateFactoryFields';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { generateFileExcel, previewPayload } from '../../../features/fileSlice';
 import {
@@ -16,9 +14,10 @@ import {
   createLogCat6BusinessTravel,
   createLogCat6Accommodation,
 } from '../../../features/logcatSlice';
+import { getErrorMessage } from '../../../features/helpers';
 import cmsApi from '../../../api/cms';
 import { Toast } from '../../../utils/Toast';
-import { FACTORIES, FILTER_GRID } from '../../../utils/constants';
+import { FILTER_FIELD } from '../../../utils/constants';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { toastStatus, logResultToastOptions } from '../../../utils/toastResult';
@@ -197,114 +196,63 @@ const Search = ({
           ...CMS_TOAST_BASE,
         });
       }
+    } catch (error) {
+      Toast.fire({
+        title: i18n.t('common.send_cms_failed'),
+        text: getErrorMessage(error),
+        icon: 'error',
+        ...CMS_TOAST_BASE,
+      });
     } finally {
       setLoadingCMS(false);
     }
   };
 
   return (
-    <form className="mb-4 sm:mb-5 space-y-4" onSubmit={formik.handleSubmit}>
-      <div className={FILTER_GRID}>
-        <div>
-          <Input
-            label={t('main.date_from')}
-            type="date"
-            name="dateFrom"
-            classNameLabel="mb-2 text-sm sm:text-base"
-            value={formik.values.dateFrom}
-            onChange={formik.handleChange}
+    <SearchForm
+      onSubmit={formik.handleSubmit}
+      actions={
+        <>
+          <div className="-ml-2.5 basis-full menu:basis-auto">
+            <Checkbox
+              id="cat6-dorm-shuttle-check"
+              title={t('cat6.dorm_shuttle')}
+              checked={checkedDormShuttle}
+              onChange={(event) => {
+                setDateFrom(formik.values.dateFrom);
+                setDateTo(formik.values.dateTo);
+                setFactory(formik.values.factory);
+                setCheckedDormShuttle(event.target.checked);
+                onSearch();
+              }}
+            />
+          </div>
+          <CmsActions
+            cmsCount={cmsPayload.length}
+            loadingCMS={loadingCMS}
+            loadingExcel={loadingExport}
+            loadingPreview={loadingPreview}
+            onSendToCMS={onSendToCMS}
+            onExportExcel={onExportExcel}
+            onPreviewPayload={onPreviewPayload}
           />
-        </div>
-        <div>
-          <Input
-            label={t('main.date_to')}
-            type="date"
-            name="dateTo"
-            classNameLabel="mb-2 text-sm sm:text-base"
-            value={formik.values.dateTo}
-            onChange={formik.handleChange}
-          />
-        </div>
-        <div>
-          <Select
-            label={t('main.factory')}
-            name="factory"
-            classNameLabel="mb-2 text-sm sm:text-base"
-            value={formik.values.factory}
-            onChange={formik.handleChange}
-            isShowAllSelect={true}
-            showAllSelect={true}
-            options={FACTORIES}
-          />
-        </div>
-        <div>
-          <Select
-            label={t('common.type')}
-            name="payloadType"
-            classNameLabel="mb-2 text-sm sm:text-base"
-            value={payloadType}
-            onChange={onPayloadTypeChange}
-            options={CAT6_PAYLOAD_TYPES.map((o) => ({ ...o, name: t(o.name) }))}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-2 sm:items-center">
-        <Button
-          label={t('main.search')}
-          type="submit"
-          variant="search"
-          className="w-full sm:w-auto"
-        />
-        <Checkbox
-          id="cat6-dorm-shuttle-check"
-          title={t('cat6.dorm_shuttle')}
-          checked={checkedDormShuttle}
-          onChange={(event) => {
-            setDateFrom(formik.values.dateFrom);
-            setDateTo(formik.values.dateTo);
-            setFactory(formik.values.factory);
-            setCheckedDormShuttle(event.target.checked);
-            onSearch();
-          }}
-        />
-        <Button
-          label={
-            loadingCMS
-              ? t('common.loading')
-              : `${t('main.send_to_CMS')} (${cmsPayload.length})`
-          }
-          type="button"
-          onClick={onSendToCMS}
-          variant="cms"
-          className="w-full sm:w-auto"
-          imgSrc={SendIcon}
-          disabled={loadingCMS || cmsPayload.length === 0}
-        />
-        <Button
-          label={
-            loadingExport ? t('common.loading') : t('main.export_excel_file')
-          }
-          type="button"
-          onClick={onExportExcel}
-          variant="excel"
-          className="w-full sm:w-auto"
-          imgSrc={ExcelIcon}
-          disabled={loadingExport}
-        />
-        <Button
-          label={
-            loadingPreview ? t('common.loading') : t('common.preview_payload')
-          }
-          type="button"
-          onClick={onPreviewPayload}
-          variant="excel"
-          className="w-full sm:w-auto"
-          imgSrc={ExcelIcon}
-          disabled={loadingPreview}
+        </>
+      }
+    >
+      <DateFactoryFields
+        values={formik.values}
+        onChange={formik.handleChange}
+      />
+      <div className={FILTER_FIELD}>
+        <Select
+          label={t('common.type')}
+          name="payloadType"
+          value={payloadType}
+          onChange={onPayloadTypeChange}
+          options={CAT6_PAYLOAD_TYPES.map((o) => ({ ...o, name: t(o.name) }))}
         />
       </div>
-    </form>
+    </SearchForm>
   );
 };
 

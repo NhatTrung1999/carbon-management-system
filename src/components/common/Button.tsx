@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react';
+
 export type ButtonVariant =
   'primary' | 'secondary' | 'danger' | 'search' | 'excel' | 'cms';
 
@@ -7,6 +9,7 @@ export type ButtonProps = {
   className?: string;
   onClick?: () => void;
   imgSrc?: string;
+  icon?: LucideIcon;
   disabled?: boolean;
   variant?: ButtonVariant;
 };
@@ -23,14 +26,14 @@ const VARIANTS = {
     hover:bg-white/[0.10] hover:border-white/[0.20] hover:text-white
     focus-visible:ring-white/20
     disabled:bg-white/[0.02] disabled:border-white/[0.06] disabled:text-white/20
-    lake:not-disabled:text-white`,
+    lake:not-disabled:text-white lake:[&>svg]:text-emerald-200`,
 
   danger: `bg-red-500/15 border-red-400/30 text-red-300
     hover:bg-red-500/25 hover:border-red-400/50 hover:text-red-200
     focus-visible:ring-red-400/40
     disabled:bg-red-900/10 disabled:border-red-900/20 disabled:text-red-800`,
 
-  /** Submit button of search forms: orange, green in the new design. */
+  /** Main button of a page, such as Search: orange, green in the new design. */
   search: `bg-[#FF9119] border-[#FF9119]/60 text-white
     hover:bg-[#FF9119]/80
     focus-visible:ring-[#FF9119]/50
@@ -73,6 +76,7 @@ const Button = (props: ButtonProps) => {
     className,
     onClick,
     imgSrc,
+    icon: Icon,
     disabled,
     variant = 'primary',
   } = props;
@@ -98,6 +102,14 @@ const Button = (props: ButtonProps) => {
           alt=""
           aria-hidden="true"
           className="h-5 w-5 shrink-0 object-contain"
+        />
+      )}
+      {Icon && (
+        <Icon
+          size={20}
+          strokeWidth={1.7}
+          aria-hidden="true"
+          className="shrink-0"
         />
       )}
 

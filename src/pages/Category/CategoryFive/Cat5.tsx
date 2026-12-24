@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Search from '../../../components/Category/CategoryFive/Search';
 import Table from '../../../components/Category/CategoryFive/Table';
+import TableFrame from '../../../components/common/TableFrame';
 import { HEADER } from '../../../types/cat5';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { getDataCat5, resetDataCat5 } from '../../../features/categorySlice';
@@ -55,23 +56,21 @@ const Cat5 = () => {
   });
 
   return (
-    <div className="flex min-h-full min-w-0 flex-col xl:h-full xl:min-h-0">
-      <div className="shrink-0 min-w-0 overflow-x-auto">
-        <Search
-          activeSort={activeSort}
-          dateFrom={dateFrom}
-          setDateFrom={setDateFrom}
-          dateTo={dateTo}
-          setDateTo={setDateTo}
-          factory={factory}
-          setFactory={setFactory}
-          dockey={dockey}
-          setDockey={setDockey}
-          loadingFetch={loadingFetch}
-          setLoadingFetch={setLoadingFetch}
-        />
-      </div>
-      <div className="mt-4 flex min-h-[320px] min-w-0 flex-col overflow-hidden xl:min-h-0 xl:flex-1">
+    <>
+      <Search
+        activeSort={activeSort}
+        dateFrom={dateFrom}
+        setDateFrom={setDateFrom}
+        dateTo={dateTo}
+        setDateTo={setDateTo}
+        factory={factory}
+        setFactory={setFactory}
+        dockey={dockey}
+        setDockey={setDockey}
+        loadingFetch={loadingFetch}
+        setLoadingFetch={setLoadingFetch}
+      />
+      <TableFrame>
         <Table
           header={HEADER}
           activeSort={activeSort}
@@ -80,8 +79,8 @@ const Cat5 = () => {
           tableRef={tableRef}
           onScroll={onScroll}
         />
-      </div>
-    </div>
+      </TableFrame>
+    </>
   );
 };
 

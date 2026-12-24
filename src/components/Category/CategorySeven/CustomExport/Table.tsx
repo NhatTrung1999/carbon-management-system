@@ -8,6 +8,7 @@ import { useAppSelector } from '../../../../app/hooks';
 import type { ICustomExportData } from '../../../../types/customexport';
 import type { TableHeaderProps, SortState } from '../../../../types/table';
 import CommonTable, { Td } from '../../../common/Table';
+import { SCROLL_ROOM } from '../../../../utils/constants';
 
 type Props = {
   header: TableHeaderProps[];
@@ -39,7 +40,8 @@ const GlassCheckbox = ({
       transition-all duration-200
       peer-checked:border-emerald-400/60 peer-checked:bg-emerald-400/20
       peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400/50
-      group-hover:border-white/40"
+      group-hover:border-white/40
+      lake:border-white/38 lake:peer-checked:border-emerald-300 lake:peer-checked:bg-emerald-700"
     >
       <svg
         viewBox="0 0 10 10"
@@ -48,7 +50,7 @@ const GlassCheckbox = ({
         strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="h-2.5 w-2.5 text-emerald-300
+        className="h-2.5 w-2.5 text-emerald-300 lake:text-white
           scale-0 opacity-0 transition-all duration-150
           peer-checked:[&]:scale-100
           [.peer:checked~span>&]:scale-100 [.peer:checked~span>&]:opacity-100"
@@ -69,7 +71,9 @@ const Table = ({
   onScroll,
   setField,
 }: Props) => {
-  const { loading } = useAppSelector((state) => state.category.customExport);
+  const { loading, hasMore } = useAppSelector(
+    (state) => state.category.customExport,
+  );
 
   const handleCheckbox = (value: string, checked: boolean) => {
     setField?.((prev) =>
@@ -88,7 +92,9 @@ const Table = ({
       loading={loading}
       renderRow={(item) => (
         <>
-          <Td>{item.No}</Td>
+          <Td>
+            <span className="text-white/66">{item.No}</span>
+          </Td>
           <Td>{item.Factory}</Td>
           <Td>{item.Department}</Td>
           <Td>{item.ID}</Td>
@@ -97,7 +103,7 @@ const Table = ({
           <Td>{item.Transportation_Mode}</Td>
           <Td>{item.Bus_Route}</Td>
           <Td>{item.Pickup_Point}</Td>
-          <Td>{item.Number_of_Working_Days}</Td>
+          <Td className="text-right">{item.Number_of_Working_Days}</Td>
         </>
       )}
       renderHeaderExtra={
@@ -111,6 +117,7 @@ const Table = ({
       onSortChange={setActiveSort}
       tableRef={tableRef}
       onScroll={onScroll}
+      className={hasMore && data.length > 0 ? SCROLL_ROOM : undefined}
       headerClassName="bg-[#636e61]/90 backdrop-blur-md"
     />
   );

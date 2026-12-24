@@ -2,8 +2,14 @@ import { Outlet } from 'react-router';
 import Header from '../components/common/Header';
 import { LoadingIntro } from '../components/common/Loading';
 import Sidebar from '../components/common/Sidebar';
-import { Suspense, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
+import { holdTableWidths } from '../utils/holdTableWidths';
 import backgroundDashboard from '../assets/images/background-dashboard.webp';
+
+/** Until the side menu stands still: its 300 ms, and a frame more. */
+const SIDEBAR_MOVE_MS = 320;
+/** Left edge of the page beside the collapsed menu: its margin and width. */
+const PAGE_LEFT_COLLAPSED = 16 + 72;
 
 const MainLayout = () => {
   // Narrow windows start with the small side menu, so it does not squeeze the page.
@@ -11,19 +17,38 @@ const MainLayout = () => {
     () => window.innerWidth < 1180,
   );
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pageRef = useRef<HTMLElement>(null);
+  const endMoveRef = useRef<() => void>(undefined);
+
+  const toggleCollapse = () => {
+    endMoveRef.current?.();
+    setIsCollapsed(!isCollapsed);
+
+    const page = pageRef.current;
+    if (!page || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const release = holdTableWidths(
+      page,
+      page.getBoundingClientRect().left - PAGE_LEFT_COLLAPSED,
+    );
+    const timer = setTimeout(release, SIDEBAR_MOVE_MS);
+    endMoveRef.current = () => {
+      clearTimeout(timer);
+      release();
+    };
+  };
 
   return (
     // --sun: distance of the sun in the picture from the right edge. The light on
     // the header and on the panel of a page follows it.
-    <div className="group/shell relative isolate flex h-dvh flex-col overflow-hidden bg-[#081f1d] [--sun:104px] min-[1701px]:[--sun:max(172px,8.96vw)]">
+    <div className="relative isolate flex h-dvh flex-col overflow-hidden bg-[#081f1d] [--sun:104px] min-[1701px]:[--sun:max(172px,8.96vw)]">
       <LoadingIntro duration={3000} />
 
-      {/* BACKGROUND. The light glass panels of pages without the "lake" look need a
-          dark ground, so there the picture fades out below its horizon. */}
+      {/* BACKGROUND */}
       <img
         src={backgroundDashboard}
         alt=""
-        className="absolute top-0 right-[min(0px,var(--sun)_-_172px)] -z-10 h-[460px] w-[max(100%,1920px)] max-w-none object-cover object-[100%_37%] opacity-55 group-not-has-[.lake]/shell:[mask-image:linear-gradient(#000_165px,transparent_230px)] menu:opacity-100"
+        className="absolute top-0 right-[min(0px,var(--sun)_-_172px)] -z-10 h-[460px] w-[max(100%,1920px)] max-w-none object-cover object-[100%_37%] opacity-55 menu:opacity-100"
       />
 
       <Header
@@ -35,13 +60,16 @@ const MainLayout = () => {
       <div className="relative flex min-h-0 flex-1">
         <Sidebar
           isCollapsed={isCollapsed}
-          onToggleCollapse={() => setIsCollapsed(!isCollapsed)}
+          onToggleCollapse={toggleCollapse}
           isOpen={isMenuOpen}
           onClose={() => setIsMenuOpen(false)}
         />
 
         {/* The pages bring their own side padding (px-2, from sm on px-4). */}
-        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-1 pt-[17px] pb-4 scrollbar-thin-emerald sm:px-0">
+        <main
+          ref={pageRef}
+          className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-1 pt-[17px] pb-4 scrollbar-thin-emerald sm:px-0"
+        >
           {/* Header and sidebar stay visible while the page chunk loads. */}
           <Suspense
             fallback={

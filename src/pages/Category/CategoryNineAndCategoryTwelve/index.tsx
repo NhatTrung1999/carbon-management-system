@@ -19,6 +19,7 @@ const CategoryNineAndCategoryTwelvePage = () => {
     <CategoryPageLayout
       category={t('cat9andcat12.cat_9_12')}
       title={t('cat9andcat12.downstream_and_endoflife')}
+      titleClassName="menu:max-w-[calc(100%_-_var(--sun)_-_110px)]"
       tabs={tabs}
     />
   );

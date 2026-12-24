@@ -309,7 +309,11 @@ const Select = (props: SelectProps) => {
           ${readOnly ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'}
           ${LAKE_FIELD} ${customClassNameSelect ?? ''}`}
       >
-        <span className={selected ? 'text-white' : 'text-white/40'}>
+        <span
+          className={
+            selected ? 'text-white' : 'text-white/40 lake:text-white/60'
+          }
+        >
           {selected?.name ?? t('common.select_placeholder')}
         </span>
 

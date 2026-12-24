@@ -96,12 +96,13 @@ export const HEADER: TableHeaderProps[] = [
   },
   {
     name: 'cat1andcat4.weight',
-    state: 'Weight_Unitkg',
+    state: 'WeightUnitkg',
     sort: true,
     align: 'right',
   },
   { name: 'cat1andcat4.supplier_code', state: 'SupplierCode', sort: true },
-  { name: 'cat1andcat4.style', state: 'Style', sort: true },
+  // Filled in after the query, so the database cannot sort by it.
+  { name: 'cat1andcat4.style', state: 'Style', sort: false },
   {
     name: 'dataHRCollecMod.transport_method',
     state: 'TransportationMethod',

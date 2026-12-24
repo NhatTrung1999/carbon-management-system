@@ -2,7 +2,8 @@ import type { RefObject, UIEventHandler } from 'react';
 import { useAppSelector } from '../../../app/hooks';
 import type { ICat7Data } from '../../../types/cat7';
 import type { TableHeaderProps, SortState } from '../../../types/table';
-import CommonTable, { Td } from '../../common/Table';
+import DataTable from '../../common/DataTable';
+import { SCROLL_ROOM } from '../../../utils/constants';
 
 type Props = {
   header: TableHeaderProps[];
@@ -21,28 +22,18 @@ const Table = ({
   tableRef,
   onScroll,
 }: Props) => {
-  const { loading } = useAppSelector((state) => state.category.cat7);
+  const { loading, hasMore } = useAppSelector((state) => state.category.cat7);
 
   return (
-    <CommonTable
+    <DataTable
       header={header}
       data={data}
       loading={loading}
-      renderRow={(item) => (
-        <>
-          <Td>{item.Staff_ID}</Td>
-          <Td>{item.Residential_address}</Td>
-          <Td>{item.Main_transportation_type}</Td>
-          <Td>{item.km}</Td>
-          <Td>{item.Number_of_working_days}</Td>
-          <Td>{item.PKT_p_km}</Td>
-        </>
-      )}
       activeSort={activeSort}
       onSortChange={setActiveSort}
       tableRef={tableRef}
       onScroll={onScroll}
-      headerClassName="bg-[#636e61]/90 backdrop-blur-md"
+      className={hasMore && data.length > 0 ? SCROLL_ROOM : undefined}
     />
   );
 };

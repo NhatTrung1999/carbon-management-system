@@ -1,10 +1,11 @@
 import { TiArrowSortedDown, TiArrowSortedUp } from 'react-icons/ti';
 import type { RefObject, UIEventHandler, ReactNode } from 'react';
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import NoData from '../../assets/images/no-data.png';
+import NoData from '../../assets/images/no-data.svg';
 import type { TableHeaderProps, SortState } from '../../types/table';
 import { useClickOutside } from '../../hooks/useClickOutside';
+import SkeletonRows from './SkeletonRows';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -33,6 +34,10 @@ export type TableProps<T> = {
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
+/** Blank rows while there is no data yet, and below the data while more loads. */
+const FIRST_LOAD_ROWS = 14;
+const LOAD_MORE_ROWS = 3;
+
 /** Cell size in the new design ("lake" in index.css). */
 const LAKE_CELL =
   'lake:h-11 lake:px-[15px] lake:py-0 lake:first:pl-[23px] lake:2xl:px-[21px] lake:2xl:first:pl-[23px]';
@@ -49,22 +54,6 @@ export const Td = ({
   >
     {children ?? '—'}
   </td>
-);
-
-const SkeletonRow = ({ cols, delay = 0 }: { cols: number; delay?: number }) => (
-  <tr className="border-b border-white/[0.05]">
-    {Array.from({ length: cols }).map((_, i) => (
-      <td key={i} className={`px-4 py-3 ${LAKE_CELL}`}>
-        <div
-          className="h-3.5 animate-pulse rounded-md bg-white/[0.06]"
-          style={{
-            animationDelay: `${delay + i * 0.03}s`,
-            width: `${60 + (i % 3) * 20}%`,
-          }}
-        />
-      </td>
-    ))}
-  </tr>
 );
 
 const SortIcon = ({
@@ -156,7 +145,7 @@ const FilterDropdown = ({
   return (
     <div
       ref={ref}
-      className="absolute left-0 top-full z-50 mt-1 w-48 rounded-lg border border-white/10 bg-[#0d1f1b] shadow-xl"
+      className="absolute left-0 top-full z-50 mt-1 w-48 rounded-lg border border-white/10 bg-[#0d1f1b] shadow-xl lake:rounded-[14px] lake:border-white/12 lake:bg-[#0f3a35]"
       onClick={(e) => e.stopPropagation()}
     >
       {/* Search */}
@@ -167,7 +156,7 @@ const FilterDropdown = ({
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('common.search_placeholder')}
           className="w-full rounded-md border border-white/10 bg-white/5 px-2 py-1.5
-            text-xs text-white/80 placeholder-white/30 outline-none
+            text-xs text-white/80 placeholder-white/30 outline-none lake:placeholder-white/60
             focus:border-emerald-400/40 focus:ring-0"
         />
       </div>
@@ -177,14 +166,16 @@ const FilterDropdown = ({
         <button
           onClick={selectAll}
           className="flex-1 rounded px-2 py-1 text-[11px] text-white/40
-            hover:bg-white/5 hover:text-white/70 transition-colors"
+            hover:bg-white/5 hover:text-white/70 transition-colors
+            lake:text-xs lake:not-hover:text-white/72"
         >
           {t('common.all')}
         </button>
         <button
           onClick={clearAll}
           className="flex-1 rounded px-2 py-1 text-[11px] text-white/40
-            hover:bg-white/5 hover:text-white/70 transition-colors"
+            hover:bg-white/5 hover:text-white/70 transition-colors
+            lake:text-xs lake:not-hover:text-white/72"
         >
           {t('common.clear_selection')}
         </button>
@@ -193,7 +184,7 @@ const FilterDropdown = ({
       {/* Checkbox list */}
       <div className="max-h-44 overflow-y-auto py-1 scrollbar-thin-emerald">
         {filtered.length === 0 ? (
-          <p className="px-3 py-2 text-[11px] text-white/30">
+          <p className="px-3 py-2 text-[11px] text-white/30 lake:text-xs lake:text-white/62">
             {t('common.no_results')}
           </p>
         ) : (
@@ -209,7 +200,9 @@ const FilterDropdown = ({
                 onChange={() => toggle(v)}
                 className="h-3 w-3 accent-emerald-400"
               />
-              <span className="truncate text-[11px] text-white/70">{v}</span>
+              <span className="truncate text-[11px] text-white/70 lake:text-xs lake:text-white/88">
+                {v}
+              </span>
             </label>
           ))
         )}
@@ -223,7 +216,7 @@ const FilterDropdown = ({
             onClose();
           }}
           className="w-full rounded-md bg-emerald-500/20 py-1.5 text-[11px]
-            font-medium text-emerald-300 transition-colors hover:bg-emerald-500/30"
+            font-medium text-emerald-300 transition-colors hover:bg-emerald-500/30 lake:text-xs"
         >
           {t('common.apply')}
         </button>
@@ -267,9 +260,12 @@ const FilterIcon = ({
         }}
         className={`flex h-4 w-4 items-center justify-center rounded transition-colors
           ${
-            isActive ? 'text-emerald-300' : 'text-white/25 hover:text-white/60'
+            isActive
+              ? 'text-emerald-300'
+              : 'text-white/25 hover:text-white/60 lake:not-hover:text-white/42'
           }`}
         title={t('common.filter')}
+        aria-expanded={isOpen}
       >
         {/* Funnel icon */}
         <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12">
@@ -315,7 +311,6 @@ const Table = <T,>({
   const flatColumns = header.flatMap((h) =>
     h.children?.length ? h.children : [h],
   );
-  const colCount = flatColumns.length;
 
   const defaultHeaderCls = 'bg-[#0d1f1b]/90 backdrop-blur-md';
   const hCls = headerClassName ?? defaultHeaderCls;
@@ -389,6 +384,15 @@ const Table = <T,>({
     );
   }, [data, filters, flatColumns]);
 
+  // ── Blank rows start at the top, also after a search far down the list ─────
+  const ownRef = useRef<HTMLDivElement>(null);
+  const boxRef = tableRef ?? ownRef;
+  const isFirstLoad = loading && data.length === 0;
+
+  useLayoutEffect(() => {
+    if (isFirstLoad && boxRef.current) boxRef.current.scrollTop = 0;
+  }, [isFirstLoad, boxRef]);
+
   // ── Preserve scroll position across loading cycles ────────────────────────
   const scrollPos = useRef({ top: 0, left: 0 });
   const wasLoading = useRef(false);
@@ -420,11 +424,15 @@ const Table = <T,>({
   const handleSort = (field: string, order: string) =>
     onSortChange?.({ sortField: field, sortOrder: order });
 
-  const heightClass = maxHeight ?? 'min-h-[320px] xl:min-h-0 xl:flex-1';
+  const isEmpty = !loading && filteredData.length === 0;
+
+  const heightClass =
+    maxHeight ??
+    'min-h-[320px] xl:min-h-0 xl:flex-1 lake:menu:min-h-0 lake:menu:flex-1';
 
   return (
     <div
-      ref={tableRef}
+      ref={boxRef}
       onScroll={onScroll}
       className={`${heightClass}
         relative w-full min-w-0 overflow-auto rounded-xl
@@ -432,31 +440,13 @@ const Table = <T,>({
         backdrop-blur-sm transition-all duration-300
         scrollbar-thin-emerald
         lake:max-h-[460px] lake:bg-transparent lake:backdrop-blur-none lake:menu:max-h-none
-        ${className ?? ''}`}
+        ${isEmpty ? 'flex flex-col' : ''} ${isFirstLoad ? 'overflow-y-hidden' : ''} ${className ?? ''}`}
     >
-      {loading && data.length === 0 && (
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="flex h-full flex-col">
-            {Array.from({ length: 15 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex shrink-0 gap-4 border-b border-white/[0.05] px-4 py-3"
-              >
-                {Array.from({ length: colCount }).map((_, j) => (
-                  <div
-                    key={j}
-                    className="h-3.5 flex-1 animate-pulse rounded-md bg-white/[0.06]"
-                    style={{ animationDelay: `${i * 0.08 + j * 0.03}s` }}
-                  />
-                ))}
-              </div>
-            ))}
-            <div className="flex-1" />
-          </div>
-        </div>
+      {loading && (
+        <span role="status" aria-label="Loading" className="sr-only" />
       )}
 
-      <table className="w-max min-w-full text-left">
+      <table className="w-max min-w-full shrink-0 text-left">
         {/* ── Header ── */}
         {hasGroups ? (
           /* Grouped header: 2 rows — parents + children */
@@ -531,7 +521,7 @@ const Table = <T,>({
           </thead>
         ) : (
           /* Flat header: shimmer row + single header row */
-          <thead className="sticky top-0 z-10">
+          <thead className={`sticky top-0 ${openFilter ? 'z-20' : 'z-10'}`}>
             <tr>
               <th
                 colSpan={header.length}
@@ -582,35 +572,30 @@ const Table = <T,>({
             </tr>
           ))}
 
-          {loading &&
-            data.length > 0 &&
-            Array.from({ length: 3 }).map((_, i) => (
-              <SkeletonRow
-                key={`sk-more-${i}`}
-                cols={colCount}
-                delay={i * 0.05}
-              />
-            ))}
-
-          {!loading && filteredData.length === 0 && (
-            <tr>
-              <td colSpan={colCount} className="px-6 py-14 text-center">
-                {/* New design: stays in the middle of the visible part of a wide table. */}
-                <div className="flex flex-col items-center gap-3 lake:sticky lake:left-1/2 lake:w-fit lake:-translate-x-1/2">
-                  <img
-                    src={NoData}
-                    alt=""
-                    className="h-20 w-20 object-contain opacity-40 sm:h-24 sm:w-24"
-                  />
-                  <p className="text-sm font-medium text-white/30 lake:text-white/62">
-                    {noDataText ?? t('common.no_data')}
-                  </p>
-                </div>
-              </td>
-            </tr>
+          {loading && (
+            <SkeletonRows
+              columns={flatColumns}
+              rows={isFirstLoad ? FIRST_LOAD_ROWS : LOAD_MORE_ROWS}
+              cellClassName={`px-4 py-3 ${LAKE_CELL}`}
+            />
           )}
         </tbody>
       </table>
+
+      {/* Outside the table, so that it stays in the middle of the visible part when
+          a wide table scrolls sideways. The picture only shrinks if the table is low. */}
+      {isEmpty && (
+        <div className="sticky left-0 flex min-h-31 flex-1 flex-col items-center justify-center gap-3.5 px-5 pb-[26px]">
+          <img
+            src={NoData}
+            alt=""
+            className="h-[214px] min-h-16 w-60 object-contain"
+          />
+          <p className="shrink-0 text-center text-base/tight font-semibold text-white/86">
+            {noDataText ?? t('common.no_data')}
+          </p>
+        </div>
+      )}
     </div>
   );
 };
